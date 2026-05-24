@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Query — {{ table_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <strong>Historical Query</strong>
+        {% if table_name %}&nbsp;— <em>{{ table_name }}</em>{% endif %}
+      </div>
+      <div class="card-body">
+        <form method="get" action="{{ url_for('dataanalysis.histresults') }}">
+          <input type="hidden" name="table" value="{{ table_name }}">
+
+          {# ── Time mode ─────────────────────────────────────────────── #}
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Time Mode</label>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="time_mode" id="modeOffset"
+                     value="offset" checked onchange="toggleMode(this.value)">
+              <label class="form-check-label small" for="modeOffset">Last N hours before now</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="time_mode" id="modeAbsolute"
+                     value="absolute" onchange="toggleMode(this.value)">
+              <label class="form-check-label small" for="modeAbsolute">Absolute date/time range</label>
+            </div>
+          </div>
+
+          {# ── Offset section ────────────────────────────────────────── #}
+          <div id="offsetSection" class="mb-3">
+            <label class="form-label fw-bold small">Hours to retrieve</label>
+            <select name="offset_hours" class="form-select form-select-sm" style="width:120px">
+              <option value="1">Last 1 hour</option>
+              <option value="2">Last 2 hours</option>
+              <option value="6">Last 6 hours</option>
+              <option value="12">Last 12 hours</option>
+              <option value="24">Last 24 hours</option>
+              <option value="48">Last 48 hours</option>
+            </select>
+          </div>
+
+          {# ── Absolute section ──────────────────────────────────────── #}
+          <div id="absoluteSection" class="mb-3" style="display:none">
+            <div class="row g-2">
+              <div class="col">
+                <label class="form-label fw-bold small">Start (MM/DD/YYYY HH:MM:SS)</label>
+                <input type="text" name="start_time" class="form-control form-control-sm"
+                       placeholder="05/01/2026 00:00:00">
+              </div>
+              <div class="col">
+                <label class="form-label fw-bold small">End (MM/DD/YYYY HH:MM:SS)</label>
+                <input type="text" name="end_time" class="form-control form-control-sm"
+                       placeholder="05/15/2026 23:59:59">
+              </div>
+            </div>
+          </div>
+
+          {# ── Output format ─────────────────────────────────────────── #}
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Output Format</label>
+            <div class="d-flex gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="format" value="tabular" checked id="fmtTab">
+                <label class="form-check-label small" for="fmtTab">Tabular</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="format" value="chart" id="fmtChart">
+                <label class="form-check-label small" for="fmtChart">Chart</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="format" value="export" id="fmtExport">
+                <label class="form-check-label small" for="fmtExport">Export CSV</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm">Run Query</button>
+            <a href="{{ url_for('dataanalysis.default') }}" class="btn btn-secondary btn-sm">Back</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleMode(v) {
+  document.getElementById('offsetSection').style.display   = v === 'offset'   ? '' : 'none';
+  document.getElementById('absoluteSection').style.display = v === 'absolute' ? '' : 'none';
+}
+</script>
+{% endblock %}

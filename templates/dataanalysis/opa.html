@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}OPA Loads — e-terraarchive{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-2">
+  <h6 class="mb-0">OPA Loads (last 24 hours)</h6>
+  <a href="{{ url_for('dataanalysis.default') }}" class="btn btn-sm btn-outline-secondary ms-auto">← Back</a>
+</div>
+
+<table class="eta-table table-bordered">
+  <thead>
+    <tr><th colspan="5">OPA Loads</th></tr>
+    <tr>
+      <th>Time</th>
+      <th>COA</th>
+      <th>EOA</th>
+      <th>SOA</th>
+      <th>WOA</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.hist_timestamp }}</td>
+        <td class="text-end">{{ row.opa_coa }}</td>
+        <td class="text-end">{{ row.opa_eoa }}</td>
+        <td class="text-end">{{ row.opa_soa }}</td>
+        <td class="text-end">{{ row.opa_woa }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="text-center text-muted">No OPA load data available.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

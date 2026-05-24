@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/inetpub/wwwroot/**)",
+      "Read(//c/inetpub/**)",
+      "PowerShell(Get-WebSite 2>$null)",
+      "Read(//d//**)",
+      "Read(//c/ETA/**)",
+      "Read(//c//**)",
+      "PowerShell(Get-ChildItem \"HKLM:\\\\SOFTWARE\\\\WOW6432Node\" -ErrorAction SilentlyContinue | Where-Object {$_.PSChildName -match \"oracle\"} | Select-Object PSChildName, Name)",
+      "PowerShell(Get-Command sqlplus -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-Command tnsping -ErrorAction SilentlyContinue)",
+      "Bash(Copy-Item \"c:\\\\007-Systems\\\\ETA\\\\eta\\\\script\\\\Chart.bundle.js\" \"c:\\\\007-Systems\\\\eta_app\\\\static\\\\vendor\\\\chartjs\\\\Chart.bundle.js\" -Force)",
+      "Bash(New-Item -ItemType Directory -Force -Path \"c:\\\\007-Systems\\\\eta_app\\\\static\\\\vendor\\\\chartjs\")",
+      "Bash(Out-Null)",
+      "Bash(Write-Host \"Copied\")",
+      "PowerShell(Rename-Item \"c:\\\\007-Systems\\\\eta_app\\\\templates\\\\dataanalysis\\\\governerresponse.html\" \"governorresponse.html\")",
+      "Bash(git --version)",
+      "Bash(gh --version)",
+      "Bash(git -C \"c:/007-Systems/eta_app\" config user.name)",
+      "Bash(git -C \"c:/007-Systems/eta_app\" config user.email)"
+    ],
+    "additionalDirectories": [
+      "c:\\007-Systems\\ETA\\eta\\script"
+    ]
+  }
+}

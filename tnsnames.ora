@@ -1,0 +1,39 @@
+NCCHIS =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = encmhis.ncc-ems.local)(PORT = 1521))
+    (CONNECT_DATA =
+      (SERVER = DEDICATED)
+      (SERVICE_NAME = ncchis)
+    )
+  )
+  
+
+
+ACCNTED =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = mncedbs21.ncc-mms.local)(PORT = 1521))
+    (CONNECT_DATA =
+      (SERVER = DEDICATED)
+      (SERVICE_NAME = ACCNTED)
+    )
+  )
+
+NCCEHIS_APP =
+  (DESCRIPTION =
+     (ADDRESS = (PROTOCOL = TCP)(HOST = encevhis01.ncc-ems.local)(PORT = 1521))
+     (ADDRESS = (PROTOCOL = TCP)(HOST = encevhis02.ncc-ems.local)(PORT = 1521))
+     (CONNECT_DATA =
+      (SERVER = DEDICATED)
+      (SERVICE_NAME = NCCEHIS)
+    )
+  )
+
+NCCEMHIS_APP =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = encmvhis01.ncc-ems.local)(PORT = 1521))
+    (ADDRESS = (PROTOCOL = TCP)(HOST = encmvhis02.ncc-ems.local)(PORT = 1521))
+    (CONNECT_DATA =
+      (SERVER = DEDICATED)
+      (SERVICE_NAME = SRVNCCEMHIS)
+    )
+  )

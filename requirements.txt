@@ -1,0 +1,5 @@
+Flask==3.0.3
+oracledb==2.3.0
+wfastcgi==3.0.0
+python-dotenv==1.0.1
+Werkzeug==3.0.3

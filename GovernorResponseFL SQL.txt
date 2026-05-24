@@ -1,0 +1,59 @@
+Query 1 — KSA Frequency chart data (from eta_user.ANL_2S)
+SELECT TO_CHAR(d.HIST_TIMESTAMP, 'MM/DD/YYYY HH24:MI:SS') AS ts,
+       TRUNC(d.VALUE, 2) AS value
+FROM eta_user.ANL_2S d
+JOIN eta_user.ANL_2S_KEY k ON d.TABLE_INDEX = k.TABLE_INDEX
+WHERE k.SUBSTN        = 'SCADA-D'
+  AND k.ID             = 'SHZ'
+  AND k.DEVICE         = 'GPSENCC'
+  AND k.HIS_ACTIVE_KEY = 1
+  AND d.HIST_TIMESTAMP >= TO_DATE(:dbefore, 'MM/DD/YYYY HH24:MI:SS')
+  AND d.HIST_TIMESTAMP <  TO_DATE(:dafter,  'MM/DD/YYYY HH24:MI:SS')
+ORDER BY d.HIST_TIMESTAMP
+
+Query 2 — Region filter dropdown (from eta_user.UNITS_STBY)
+SELECT DISTINCT REGION AS dist
+FROM eta_user.UNITS_STBY
+WHERE REGION <> 'NotSec'
+  AND SUBSTN LIKE :substn
+ORDER BY 1
+Query 3 — Substation filter dropdown (from eta_user.UNITS_STBY)
+
+SELECT DISTINCT SUBSTN AS dist
+FROM eta_user.UNITS_STBY
+WHERE REGION <> 'NotSec'
+  AND REGION LIKE :region
+ORDER BY 1
+
+Query 4 — Main governor response table (5-way self-join on eta_user.ANL_2S)
+SELECT stb.REGION, stb.SUBSTN, stb.DEVTYP, stb.DEVICE,
+       ROUND(d1.VALUE) AS before_val,
+       ROUND(d2.VALUE) AS after_val,
+       ROUND(r1.VALUE) AS resp1_val,
+       ROUND(r2.VALUE) AS resp2_val,
+       ROUND(r3.VALUE) AS resp3_val,
+       ROUND(d2.VALUE - d1.VALUE) AS delta1,
+       ROUND(r1.VALUE - d1.VALUE) AS delta2,
+       ROUND(r2.VALUE - d1.VALUE) AS delta3,
+       ROUND(r3.VALUE - d1.VALUE) AS delta4
+FROM eta_user.UNITS_STBY stb
+JOIN eta_user.ANL_2S_KEY k  ON k.SUBSTN = stb.SUBSTN
+                           AND k.DEVICE  = stb.DEVICE
+JOIN eta_user.ANL_2S    d1  ON d1.TABLE_INDEX = k.TABLE_INDEX
+JOIN eta_user.ANL_2S    d2  ON d2.TABLE_INDEX = k.TABLE_INDEX
+JOIN eta_user.ANL_2S    r1  ON r1.TABLE_INDEX = k.TABLE_INDEX
+JOIN eta_user.ANL_2S    r2  ON r2.TABLE_INDEX = k.TABLE_INDEX
+JOIN eta_user.ANL_2S    r3  ON r3.TABLE_INDEX = k.TABLE_INDEX
+WHERE stb.REGION <> 'NotSec'
+  AND stb.REGION  LIKE :region
+  AND stb.SUBSTN  LIKE :substn
+  AND stb.DEVICE  NOT IN ('BLOCK1', 'BLOCK2', 'SVS')
+  AND d1.HIST_TIMESTAMP = TO_DATE(:dbefore, 'MM/DD/YYYY HH24:MI:SS')
+  AND d2.HIST_TIMESTAMP = TO_DATE(:dafter,  'MM/DD/YYYY HH24:MI:SS')
+  AND r1.HIST_TIMESTAMP = TO_DATE(:resp1,   'MM/DD/YYYY HH24:MI:SS')
+  AND r2.HIST_TIMESTAMP = TO_DATE(:resp2,   'MM/DD/YYYY HH24:MI:SS')
+  AND r3.HIST_TIMESTAMP = TO_DATE(:resp3,   'MM/DD/YYYY HH24:MI:SS')
+  AND d1.value IS NOT NULL
+  AND d2.VALUE > 0.5
+ORDER BY delta1 DESC, stb.REGION
+

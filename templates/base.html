@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}e-terraarchive{% endblock %}</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+
+  <!-- Pre-paint: restore saved theme before first render -->
+  <script>
+    (function(){
+      var t = localStorage.getItem('eta-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  <style>
+    /* ══════════════════════════════════════════
+       THEME VARIABLES
+    ══════════════════════════════════════════ */
+    :root, [data-theme="dark"] {
+      --app-bg:         #0b0f1a;
+      --panel-s:        #0f172a;
+      --panel-e:        #1e293b;
+      --panel-border:   rgba(125,211,252,.12);
+      --panel-border-a: rgba(125,211,252,.18);
+      --top-line:       linear-gradient(90deg,transparent,#7dd3fc,#38bdf8,transparent);
+      --accent:         #7dd3fc;
+      --accent2:        #38bdf8;
+      --text:           #e2e8f0;
+      --text-2:         #cbd5e1;
+      --text-muted:     #94a3b8;
+      --text-faint:     #475569;
+      --lbl-color:      #64748b;
+      --th-bg:          #0b1628;
+      --th-color:       #7dd3fc;
+      --td-border:      rgba(255,255,255,.04);
+      --td-even:        rgba(255,255,255,.02);
+      --td-hover:       rgba(125,211,252,.06);
+      --td-hover-c:     #e2e8f0;
+      --input-bg:       #0b0f1a;
+      --input-color:    #cbd5e1;
+      --input-border:   rgba(125,211,252,.25);
+      --input-focus:    #38bdf8;
+      --input-shadow:   rgba(56,189,248,.15);
+      --opt-bg:         #1e293b;
+      --err-bg:         rgba(239,68,68,.12);
+      --err-border:     rgba(239,68,68,.35);
+      --err-color:      #fca5a5;
+      --badge-bg:       rgba(56,189,248,.12);
+      --badge-border:   rgba(56,189,248,.3);
+      --badge-color:    #38bdf8;
+      --trunc-bg:       rgba(251,191,36,.12);
+      --trunc-border:   rgba(251,191,36,.3);
+      --trunc-color:    #fbbf24;
+      --dp-bg:          rgba(34,197,94,.15);
+      --dp-color:       #86efac;
+      --dn-bg:          rgba(234,179,8,.13);
+      --dn-color:       #fde68a;
+      --dtot-bg:        rgba(239,68,68,.25);
+      --dtot-color:     #fca5a5;
+      --tr-bg:          rgba(239,68,68,.12);
+      --tr-border:      rgba(239,68,68,.3);
+      --tr-color:       #fca5a5;
+      --load-color:     #475569;
+      --ts-color:       #94a3b8;
+      --val-color:      #7dd3fc;
+      /* Dashboard */
+      --d-bg:           #0c1021;
+      --d-card:         rgba(15,22,52,.85);
+      --d-border:       rgba(0,247,255,.22);
+      --d-text:         #e0f4ff;
+      --d-primary:      #00f7ff;
+      --d-secondary:    #0066ff;
+      --d-success:      #00ff88;
+      --d-failure:      #ff2a6d;
+      --d-warning:      #ffcc00;
+    }
+
+    [data-theme="light"] {
+      --app-bg:         #f1f5f9;
+      --panel-s:        #ffffff;
+      --panel-e:        #f8fafc;
+      --panel-border:   rgba(0,0,0,.1);
+      --panel-border-a: rgba(14,165,233,.22);
+      --top-line:       linear-gradient(90deg,transparent,#0ea5e9,#3b82f6,transparent);
+      --accent:         #0284c7;
+      --accent2:        #0ea5e9;
+      --text:           #0f172a;
+      --text-2:         #1e293b;
+      --text-muted:     #475569;
+      --text-faint:     #64748b;
+      --lbl-color:      #64748b;
+      --th-bg:          #e2e8f0;
+      --th-color:       #0284c7;
+      --td-border:      rgba(0,0,0,.06);
+      --td-even:        rgba(0,0,0,.025);
+      --td-hover:       rgba(14,165,233,.07);
+      --td-hover-c:     #0f172a;
+      --input-bg:       #ffffff;
+      --input-color:    #0f172a;
+      --input-border:   rgba(0,0,0,.18);
+      --input-focus:    #0ea5e9;
+      --input-shadow:   rgba(14,165,233,.15);
+      --opt-bg:         #ffffff;
+      --err-bg:         rgba(220,38,38,.08);
+      --err-border:     rgba(220,38,38,.3);
+      --err-color:      #b91c1c;
+      --badge-bg:       rgba(14,165,233,.1);
+      --badge-border:   rgba(14,165,233,.3);
+      --badge-color:    #0284c7;
+      --trunc-bg:       rgba(217,119,6,.1);
+      --trunc-border:   rgba(217,119,6,.3);
+      --trunc-color:    #b45309;
+      --dp-bg:          rgba(22,163,74,.1);
+      --dp-color:       #15803d;
+      --dn-bg:          rgba(202,138,4,.1);
+      --dn-color:       #92400e;
+      --dtot-bg:        rgba(220,38,38,.1);
+      --dtot-color:     #b91c1c;
+      --tr-bg:          rgba(220,38,38,.07);
+      --tr-border:      rgba(220,38,38,.2);
+      --tr-color:       #b91c1c;
+      --load-color:     #94a3b8;
+      --ts-color:       #475569;
+      --val-color:      #0284c7;
+      /* Dashboard */
+      --d-bg:           #f1f5f9;
+      --d-card:         rgba(255,255,255,.95);
+      --d-border:       rgba(14,165,233,.2);
+      --d-text:         #0f172a;
+      --d-primary:      #0284c7;
+      --d-secondary:    #2563eb;
+      --d-success:      #16a34a;
+      --d-failure:      #dc2626;
+      --d-warning:      #d97706;
+    }
+
+    /* ══════════════════════════════════════════
+       BASE STYLES
+    ══════════════════════════════════════════ */
+    body {
+      font-size: .875rem;
+      background-color: var(--app-bg);
+      color: var(--text);
+      transition: background-color .25s, color .25s;
+    }
+
+    .navbar-brand { font-weight: 700; letter-spacing: .05em; }
+
+    /* Theme toggle button */
+    .btn-theme {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 30px; padding: 0 12px; font-size: .74rem; font-weight: 600;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25);
+      border-radius: 6px; color: rgba(255,255,255,.9); cursor: pointer;
+      transition: background .2s, border-color .2s; margin-right: 8px;
+    }
+    .btn-theme:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.45); }
+
+    table.eta-table { border-collapse: collapse; width: 100%; }
+    table.eta-table th {
+      background: #3a5a8c; color: #fff; padding: 4px 8px;
+      white-space: nowrap; text-align: center; font-size: .8rem;
+    }
+    table.eta-table td { padding: 3px 8px; white-space: nowrap; font-size: .8rem; }
+    table.eta-table tr:nth-child(even) td { background: #f0f4f8; }
+    table.eta-table tr:nth-child(odd)  td { background: #ffffff; }
+    table.eta-table tr.disabled td { background: #ffd6db !important; }
+    .badge-enabled  { color: #155724; font-weight: 700; }
+    .badge-disabled { color: #721c24; }
+    .filter-bar select { font-size: .8rem; }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary py-1">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('dataanalysis.default') }}">
+      <img src="{{ url_for('static', filename='NGLogo.png') }}" alt="NG" style="height:28px;width:auto;object-fit:contain;">
+      e-terraarchive
+    </a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto">
+        <!--
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.drops') }}">MW Drops</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.quality') }}">Quality</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.units') }}">Units</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.lf') }}">Load Forecast</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.opa') }}">OPA Loads</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.voltage_level') }}">Voltage</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.governorresponse') }}"><i class="bi bi-activity me-1"></i>Gov. Response</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.dashboard') }}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.db_schema') }}"><i class="bi bi-database me-1"></i>Schema</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.db_admin') }}"><i class="bi bi-terminal me-1"></i>SQL Admin</a></li>
+        -->
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.dashboard') }}">Recording Data Monitoring</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.governorresponse') }}"><i class="bi bi-activity me-1"></i>Governor Response</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.units_stby') }}"><i class="bi bi-table me-1"></i>Units Standby</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.units_stby_ana') }}"><i class="bi bi-graph-up me-1"></i>Units ANA</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.units_stby_pnt') }}"><i class="bi bi-toggles me-1"></i>Units PNT</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('dataanalysis.anl_2s') }}"><i class="bi bi-waveform-path me-1"></i>ANL 2S</a></li>
+      </ul>
+      <span class="navbar-text text-white-50 small me-3">
+        {% if session.username %}{{ session.username }} @ {{ session.config_name }}{% endif %}
+      </span>
+      <button class="btn-theme" id="themeToggle" onclick="toggleTheme()">
+        <i class="bi" id="themeIcon"></i>
+        <span id="themeLabel"></span>
+      </button>
+      {% if session.username %}
+      <a class="btn btn-sm btn-outline-light" href="{{ url_for('auth.logout') }}">Logout</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid mt-3">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert alert-warning alert-dismissible fade show py-1" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script>
+function _applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  var icon  = document.getElementById('themeIcon');
+  var label = document.getElementById('themeLabel');
+  if (t === 'light') {
+    icon.className  = 'bi bi-moon-fill';
+    label.textContent = 'Dark';
+  } else {
+    icon.className  = 'bi bi-sun-fill';
+    label.textContent = 'Light';
+  }
+}
+function toggleTheme() {
+  var cur  = document.documentElement.getAttribute('data-theme') || 'dark';
+  var next = cur === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('eta-theme', next);
+  _applyTheme(next);
+  if (typeof onThemeChange === 'function') onThemeChange(next);
+}
+_applyTheme(localStorage.getItem('eta-theme') || 'dark');
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

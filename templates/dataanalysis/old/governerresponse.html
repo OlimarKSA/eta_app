@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Governor Response — e-terraarchive{% endblock %}
+
+{% block head_extra %}
+<script src="{{ url_for('static', filename='vendor/chartjs/Chart.bundle.js') }}"></script>
+<style>
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+  .filter-group { display: flex; flex-direction: column; }
+  .filter-group label { font-size: .72rem; color: #666; margin-bottom: 2px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .filter-group select,
+  .filter-group input[type="datetime-local"] { font-size: .8rem; height: 30px; padding: 2px 6px; border: 1px solid #ced4da; border-radius: 4px; }
+  .chart-card { background: #fff; border: 1px solid #dee2e6; border-radius: 6px; padding: 10px; margin-bottom: 14px; }
+  .chart-wrap { height: 200px; }
+  table.gov-table { border-collapse: collapse; width: 100%; font-size: .8rem; }
+  table.gov-table th { background: #3a5a8c; color: #fff; padding: 4px 8px; white-space: nowrap; text-align: center; }
+  table.gov-table td { padding: 3px 8px; white-space: nowrap; text-align: center; border-bottom: 1px solid #e9ecef; }
+  table.gov-table tr:nth-child(even) td { background: #f0f4f8; }
+  table.gov-table tr:nth-child(odd)  td { background: #fff; }
+  table.gov-table tr.total-row td { background: #f8d7da !important; font-weight: 700; }
+  .delta-pos { background-color: lightgreen !important; }
+  .delta-neg { background-color: yellow !important; }
+  .delta-total { background-color: red !important; color: #fff; font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-2 gap-2">
+  <h6 class="mb-0">Governor Response</h6>
+  <span class="badge bg-secondary ms-auto">{{ data_rows|length }} units</span>
+</div>
+
+{# ── Filter bar ─────────────────────────────────────────────────────────── #}
+<form id="frmFilter" method="get" action="{{ url_for('dataanalysis.governerresponse') }}">
+<div class="filter-row">
+
+  <div class="filter-group">
+    <label>Region</label>
+    <select name="region" id="selRegion" onchange="submitFilter()">
+      <option value="%"{% if region == '%' %} selected{% endif %}> All [{{ regions|length }}]</option>
+      {% for r in regions %}
+      <option value="{{ r.dist }}"{% if r.dist == region %} selected{% endif %}>{{ r.dist }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label>Substation</label>
+    <select name="substn" id="selSubstn" onchange="submitFilter()">
+      <option value="%"{% if substn == '%' %} selected{% endif %}> All [{{ substns|length }}]</option>
+      {% for s in substns %}
+      <option value="{{ s.dist }}"{% if s.dist == substn %} selected{% endif %}>{{ s.dist }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label>Before</label>
+    <input type="datetime-local" name="dbefore" id="inpDbefore" value="{{ dl_dbefore }}" onchange="submitFilter()">
+  </div>
+
+  <div class="filter-group">
+    <label>After</label>
+    <input type="datetime-local" name="dafter" id="inpDafter" value="{{ dl_dafter }}" onchange="submitFilter()">
+  </div>
+
+  <div class="filter-group">
+    <label>Response 1</label>
+    <input type="datetime-local" name="resp1" id="inpResp1" value="{{ dl_resp1 }}" onchange="submitFilter()">
+  </div>
+
+  <div class="filter-group">
+    <label>Response 2</label>
+    <input type="datetime-local" name="resp2" id="inpResp2" value="{{ dl_resp2 }}" onchange="submitFilter()">
+  </div>
+
+  <div class="filter-group">
+    <label>Response 3</label>
+    <input type="datetime-local" name="resp3" id="inpResp3" value="{{ dl_resp3 }}" onchange="submitFilter()">
+  </div>
+
+  <div class="filter-group" style="justify-content:flex-end">
+    <button type="submit" class="btn btn-sm btn-primary" style="height:30px;font-size:.8rem">Apply</button>
+  </div>
+
+</div>
+</form>
+
+{# ── KSA Frequency chart ─────────────────────────────────────────────────── #}
+<div class="chart-card">
+  <div class="chart-wrap">
+    <canvas id="freqChart"></canvas>
+  </div>
+</div>
+
+{# ── Error banner ────────────────────────────────────────────────────────── #}
+{% if error %}
+<div class="alert alert-danger py-1 small">{{ error }}</div>
+{% endif %}
+
+{# ── Results table ───────────────────────────────────────────────────────── #}
+{% if data_rows or not error %}
+<div style="overflow-x:auto">
+<table class="gov-table">
+  <thead>
+    <tr>
+      <th>Region</th>
+      <th>Substation</th>
+      <th>Device Type</th>
+      <th>Device</th>
+      <th>Before</th>
+      <th>After</th>
+      <th>After−Before</th>
+      <th>Response 1</th>
+      <th>After−Resp1</th>
+      <th>Response 2</th>
+      <th>After−Resp2</th>
+      <th>Response 3</th>
+      <th>After−Resp3</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in data_rows %}
+    <tr>
+      <td>{{ row.region }}</td>
+      <td>{{ row.substn }}</td>
+      <td>{{ row.devtyp }}</td>
+      <td>{{ row.device }}</td>
+      <td>{{ row.before_val }}</td>
+      <td>{{ row.after_val }}</td>
+      <td class="{% if row.delta1 > 0 %}delta-pos{% elif row.delta1 < 0 %}delta-neg{% endif %}">{{ row.delta1 }}</td>
+      <td>{{ row.resp1_val }}</td>
+      <td class="{% if row.delta2 > 0 %}delta-pos{% elif row.delta2 < 0 %}delta-neg{% endif %}">{{ row.delta2 }}</td>
+      <td>{{ row.resp2_val }}</td>
+      <td class="{% if row.delta3 > 0 %}delta-pos{% elif row.delta3 < 0 %}delta-neg{% endif %}">{{ row.delta3 }}</td>
+      <td>{{ row.resp3_val }}</td>
+      <td class="{% if row.delta4 > 0 %}delta-pos{% elif row.delta4 < 0 %}delta-neg{% endif %}">{{ row.delta4 }}</td>
+    </tr>
+    {% endfor %}
+    {% if data_rows %}
+    <tr class="total-row">
+      <td colspan="5"></td>
+      <td style="text-align:right">Total</td>
+      <td class="delta-total">{{ td1 }}</td>
+      <td></td>
+      <td class="delta-total">{{ td2 }}</td>
+      <td></td>
+      <td class="delta-total">{{ td3 }}</td>
+      <td></td>
+      <td class="delta-total">{{ td4 }}</td>
+    </tr>
+    {% endif %}
+    {% if not data_rows and not error %}
+    <tr><td colspan="13" class="text-center text-muted py-3">No data for the selected time range and filters.</td></tr>
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* ── Chart colours (inline — replaces utils.js) ── */
+window.chartColors = {
+  red:    'rgb(255, 99, 132)',
+  orange: 'rgb(255, 159, 64)',
+  green:  'rgb(75, 192, 192)',
+};
+
+/* ── Frequency data from server ── */
+var freqLabels = {{ freq_data | map(attribute='ts')    | list | tojson }};
+var freqValues = {{ freq_data | map(attribute='value') | list | tojson }};
+var refHigh    = freqLabels.map(function() { return 60.05; });
+var refLow     = freqLabels.map(function() { return 59.95; });
+
+var ctx = document.getElementById('freqChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: freqLabels,
+    datasets: [
+      {
+        label: 'KSA Frequency (Hz)',
+        data: freqValues,
+        borderColor: window.chartColors.green,
+        backgroundColor: window.chartColors.green,
+        borderWidth: 1,
+        pointRadius: 1,
+        pointHoverRadius: 3,
+        fill: false,
+      },
+      {
+        label: '+0.05 Hz',
+        data: refHigh,
+        borderColor: window.chartColors.orange,
+        borderWidth: 1,
+        pointRadius: 0,
+        fill: false,
+      },
+      {
+        label: '−0.05 Hz',
+        data: refLow,
+        borderColor: window.chartColors.orange,
+        borderWidth: 1,
+        pointRadius: 0,
+        fill: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    title: {
+      display: true,
+      text: 'KSA Frequency  [ {{ dbefore }} … {{ dafter }} ]'
+    },
+    legend: { display: true },
+    tooltips: { mode: 'index', intersect: false },
+    hover:    { mode: 'nearest', intersect: true },
+    scales: {
+      xAxes: [{ display: true, ticks: { fontSize: 8, maxTicksLimit: 20, maxRotation: 30 } }],
+      yAxes: [{ display: true, ticks: { fontSize: 9 } }]
+    }
+  }
+});
+
+/* ── Submit filter on any control change ── */
+function submitFilter() {
+  document.getElementById('frmFilter').submit();
+}
+</script>
+{% endblock %}

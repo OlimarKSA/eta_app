@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Data Analysis — e-terraarchive{% endblock %}
+
+{% block content %}
+
+{# ── Saved Queries ─────────────────────────────────────────────────────── #}
+{% if saved_queries %}
+<div class="mb-3">
+  <table class="eta-table table-bordered" style="width:auto">
+    <thead><tr><th colspan="{{ saved_queries|length }}">Saved Queries</th></tr></thead>
+    <tbody><tr>
+      {% for q in saved_queries %}
+        {% set scope_label = {0:'User',1:'PC',2:'Global'}.get(q.rdrq_scope, '?') %}
+        <td>
+          <a href="{{ url_for('dataanalysis.histquery', qtype='fetch', id=q.rdrq_name, table=q.rdrq_scope) }}"
+             title="{{ scope_label }}">{{ q.rdrq_name }}</a>
+        </td>
+      {% endfor %}
+    </tr></tbody>
+  </table>
+</div>
+{% endif %}
+
+{# ── Custom Forms (Production only) ───────────────────────────────────── #}
+{% if show_custom %}
+<div class="mb-3">
+  <table class="eta-table table-bordered" style="width:auto">
+    <thead><tr><th colspan="7">Custom Forms</th></tr></thead>
+    <tbody><tr>
+      <td><a href="{{ url_for('dataanalysis.units') }}">Units Standby</a></td>
+      <td><a href="{{ url_for('dataanalysis.lf') }}">Load Forecast</a></td>
+      <td><a href="{{ url_for('dataanalysis.opa') }}">OPA Loads</a></td>
+      <td><a href="{{ url_for('dataanalysis.drops') }}">MW Drops</a></td>
+      <td><a href="#">Governor Response</a></td>
+      <td><a href="#">Governor Response Full List</a></td>
+      <td><a href="{{ url_for('dataanalysis.voltage_level') }}">Voltage Level</a></td>
+    </tr></tbody>
+  </table>
+</div>
+{% endif %}
+
+{# ── Recording Definitions ─────────────────────────────────────────────── #}
+<table class="eta-table table-bordered">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Description</th>
+      <th>From</th>
+      <th>To</th>
+      <th>Recording Status</th>
+      <th>Data Location</th>
+      <th>Table</th>
+      <th>Database</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rec_defs %}
+      {% set disabled = (row.rdrx_current_state == 0) %}
+      <tr {% if disabled %}class="disabled"{% endif %}>
+        <td>
+          <a href="{{ url_for('dataanalysis.histquery',
+                              table=row.rdrx_id,
+                              id=row.rdrt_definition_name,
+                              qtype='init',
+                              utc=row.rdrt_use_utc) }}">
+            {{ row.rdrt_definition_name }}
+          </a>
+        </td>
+        <td>{{ row.rdrt_comment or '' }}</td>
+        <td>{{ row.rdrx_oldest_time or '' }}</td>
+        <td>{{ row.rdrx_latest_time  or '' }}</td>
+        <td class="text-center">
+          {% if row.rdrx_current_state == 1 %}
+            <span class="badge-enabled">enabled</span>
+          {% elif row.rdrx_current_state == 0 %}
+            <span class="badge-disabled">disabled</span>
+          {% elif row.rdrx_current_state == 2 %}
+            initiated
+          {% else %}
+            unknown
+          {% endif %}
+        </td>
+        <td class="text-center">{{ row.rdrct_symbol or '' }}</td>
+        <td class="text-center">{{ row.rdrx_des_table or '' }}</td>
+        <td class="text-center">{{ row.rdrd_ora_database or '' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="text-center text-muted">No recording definitions found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}MW Drops — e-terraarchive{% endblock %}
+
+{% block head_extra %}
+{# Auto-refresh every 10 seconds — mirrors the original meta refresh #}
+<meta http-equiv="refresh" content="10">
+{% endblock %}
+
+{% block content %}
+<div class="mb-2 d-flex align-items-center gap-2">
+  <h6 class="mb-0">MW Drops Monitor</h6>
+  <small class="text-muted">(auto-refresh every 10 s)</small>
+  <a href="{{ url_for('dataanalysis.default') }}" class="btn btn-sm btn-outline-secondary ms-auto">← Back</a>
+</div>
+
+<div class="d-flex flex-wrap gap-4 align-items-start">
+
+  {# ── KSA Units Status (anl_2s_drops) ──────────────────────────────── #}
+  <div>
+    <table class="eta-table table-bordered">
+      <thead>
+        <tr><th colspan="7">KSA Units Status</th></tr>
+        <tr>
+          <th>Time</th><th>Station</th><th>Device Type</th>
+          <th>Device</th><th>Before</th><th>Actual</th><th>#</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in drops_rows %}
+          <tr>
+            <td>{{ row.tm }}</td>
+            <td>{{ row.substn }}</td>
+            <td>{{ row.devtyp }}</td>
+            <td>{{ row.device }}</td>
+            <td class="text-end">{{ row.prev }}</td>
+            <td class="text-end">{{ row.curv }}</td>
+            <td>{{ row.msg }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted">No data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# ── MW Drops > 100 MW last 3 days (incident table) ───────────────── #}
+  <div>
+    <table class="eta-table table-bordered">
+      <thead>
+        <tr><th colspan="8">MW Drops over 100 MW — last 3 days</th></tr>
+        <tr>
+          <th>Time</th><th>Station</th><th>Device Type</th><th>Device</th>
+          <th>Before</th><th>Actual</th><th># MW</th><th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in incident_rows %}
+          {% set enc_time = row.tm | replace('/', '/') | replace(' ', '-') %}
+          <tr style="background:#ffd6db">
+            <td>{{ row.tm }}</td>
+            <td>{{ row.substn }}</td>
+            <td>{{ row.devtyp }}</td>
+            <td>{{ row.device }}</td>
+            <td class="text-end">{{ row.prev }}</td>
+            <td class="text-end">{{ row.curv }}</td>
+            <td class="text-end">{{ row.drop_mw }}</td>
+            <td class="text-center">
+              <a class="btn btn-xs btn-outline-danger btn-sm py-0 px-1"
+                 href="{{ url_for('dataanalysis.dropsdetail', time=enc_time) }}">
+                Detail
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted">No incidents in last 3 days.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

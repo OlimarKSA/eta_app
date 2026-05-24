@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Units Standby — e-terraarchive{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-2">
+  <h6 class="mb-0">Units Standby Status</h6>
+  <a href="{{ url_for('dataanalysis.default') }}" class="btn btn-sm btn-outline-secondary ms-auto">← Back</a>
+</div>
+
+{# ── Standby MW Summary ──────────────────────────────────────────────── #}
+{% if standby_summary %}
+<table class="eta-table table-bordered mb-2" style="width:auto">
+  <thead>
+    <tr>
+      <th></th>
+      {% for row in standby_summary %}<th>{{ row.region }}</th>{% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Standby</strong></td>
+      {% for row in standby_summary %}<td class="text-end">{{ row.stb }}</td>{% endfor %}
+    </tr>
+    {% if hot_cold %}
+    <tr>
+      <td><strong>Hot</strong></td>
+      {% for row in hot_cold %}<td class="text-end">{{ row.hot }}</td>{% endfor %}
+    </tr>
+    <tr>
+      <td><strong>Cold</strong></td>
+      {% for row in hot_cold %}<td class="text-end">{{ row.cold }}</td>{% endfor %}
+    </tr>
+    {% endif %}
+  </tbody>
+</table>
+{% endif %}
+
+{# ── Filters ─────────────────────────────────────────────────────────── #}
+<form method="get" class="d-flex flex-wrap gap-2 mb-2 filter-bar">
+  <div>
+    <label class="form-label mb-0 small fw-bold">Region</label>
+    <select name="region" class="form-select form-select-sm">
+      <option value="%">All</option>
+      {% for r in regions %}
+        <option value="{{ r.dist }}" {% if selected_region == r.dist %}selected{% endif %}>{{ r.dist }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label mb-0 small fw-bold">Substation</label>
+    <select name="substn" class="form-select form-select-sm">
+      <option value="%">All</option>
+      {% for s in substns %}
+        <option value="{{ s.dist }}" {% if selected_substn == s.dist %}selected{% endif %}>{{ s.dist }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label mb-0 small fw-bold">Online</label>
+    <select name="onln" class="form-select form-select-sm">
+      <option value="0,1" {% if selected_onln == '0,1' %}selected{% endif %}>All</option>
+      <option value="1"   {% if selected_onln == '1'   %}selected{% endif %}>Yes</option>
+      <option value="0"   {% if selected_onln == '0'   %}selected{% endif %}>No</option>
+    </select>
+  </div>
+  <div>
+    <label class="form-label mb-0 small fw-bold">Standby</label>
+    <select name="stby" class="form-select form-select-sm">
+      <option value="0,1" {% if selected_stby == '0,1' %}selected{% endif %}>All</option>
+      <option value="1"   {% if selected_stby == '1'   %}selected{% endif %}>Yes</option>
+      <option value="0"   {% if selected_stby == '0'   %}selected{% endif %}>No</option>
+    </select>
+  </div>
+  <div class="align-self-end">
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+  </div>
+</form>
+
+{# ── Unit Detail Table ───────────────────────────────────────────────── #}
+<table class="eta-table table-bordered">
+  <thead>
+    <tr>
+      <th>Region</th><th>Substation</th><th>Device Type</th><th>Device</th>
+      <th>Online</th><th>Standby</th><th>Capacity</th><th>Generation</th>
+      <th>Hot Reserve</th><th>Cold Reserve</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in unit_rows %}
+    <tr>
+      <td>{{ row.region }}</td>
+      <td>{{ row.substn }}</td>
+      <td>{{ row.devtyp }}</td>
+      <td>{{ row.device }}</td>
+      <td class="text-center">
+        <input type="checkbox" disabled {% if row.onln %}checked{% endif %}>
+      </td>
+      <td class="text-center">
+        <input type="checkbox" disabled {% if row.standby %}checked{% endif %}>
+      </td>
+      <td class="text-end">{{ row.capacity }}</td>
+      <td class="text-end">{{ row.generation }}</td>
+      <td class="text-center">
+        <input type="checkbox"
+               {% if row.hotreserv %}checked{% endif %}
+               onchange="updateReserve('hot', this.checked,
+                 '{{ row.region }}','{{ row.substn }}','{{ row.devtyp }}','{{ row.device }}',
+                 '{{ selected_region }}','{{ selected_substn }}','{{ selected_onln }}','{{ selected_stby }}')">
+      </td>
+      <td class="text-center">
+        <input type="checkbox"
+               {% if row.coldreserv %}checked{% endif %}
+               onchange="updateReserve('cold', this.checked,
+                 '{{ row.region }}','{{ row.substn }}','{{ row.devtyp }}','{{ row.device }}',
+                 '{{ selected_region }}','{{ selected_substn }}','{{ selected_onln }}','{{ selected_stby }}')">
+      </td>
+    </tr>
+    {% else %}
+      <tr><td colspan="10" class="text-center text-muted">No units found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateReserve(action, checked, region, substn, devtyp, device, selReg, selSub, selOnln, selStby) {
+  const val = checked ? '1' : '0';
+  const form = new FormData();
+  form.append('action', action);
+  form.append('val', val);
+  form.append('region', region);
+  form.append('substn', substn);
+  form.append('devtyp', devtyp);
+  form.append('device', device);
+
+  fetch('{{ url_for("dataanalysis.units_update") }}', { method:'POST', body:form })
+    .then(r => r.json())
+    .then(d => {
+      if (d.ok) {
+        // Reload page with same filters to reflect updated values
+        const url = new URL(location.href);
+        url.searchParams.set('region', selReg);
+        url.searchParams.set('substn', selSub);
+        url.searchParams.set('onln',   selOnln);
+        url.searchParams.set('stby',   selStby);
+        location.href = url.toString();
+      } else {
+        alert('Update failed: ' + (d.error || 'unknown error'));
+      }
+    })
+    .catch(err => alert('Network error: ' + err));
+}
+</script>
+{% endblock %}

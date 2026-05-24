@@ -1,0 +1,488 @@
+{% extends "base.html" %}
+{% block title %}Governor Response{% endblock %}
+
+{% block head_extra %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart4.umd.min.js') }}"></script>
+<style>
+.gr-page {
+  background: var(--app-bg); min-height: calc(100vh - 56px);
+  margin: -16px -12px 0; padding: 20px 20px 40px; color: var(--text);
+}
+
+.gr-title {
+  font-size: 1.1rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent); display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+}
+.gr-title::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--panel-border-a), transparent);
+}
+
+.gr-chart-card {
+  border-radius: 14px; padding: 20px 22px 16px; margin-bottom: 20px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,.35);
+}
+[data-theme="dark"]  .gr-chart-card {
+  background: #080f1f;
+  border: 1px solid rgba(56,189,248,.18);
+}
+[data-theme="light"] .gr-chart-card {
+  background: #eef4ff;
+  border: 1px solid rgba(14,165,233,.22);
+}
+.gr-chart-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, #38bdf8, #3b82f6, transparent);
+}
+.gr-chart-label {
+  font-size: .68rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 12px;
+}
+.gr-chart-wrap { height: 600px; }
+
+.gr-filter-panel {
+  background: linear-gradient(135deg, var(--panel-s) 0%, var(--panel-e) 100%);
+  border: 1px solid var(--panel-border); border-radius: 12px;
+  padding: 16px 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.08);
+}
+.gr-filter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.gr-filter-group { display: flex; flex-direction: column; gap: 4px; }
+.gr-filter-group label {
+  font-size: .62rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--lbl-color);
+}
+.gr-filter-group select,
+.gr-filter-group input[type="datetime-local"] {
+  font-size: .78rem; height: 32px; padding: 3px 8px;
+  background: var(--input-bg); color: var(--input-color);
+  border: 1px solid var(--input-border); border-radius: 6px;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.gr-filter-group select:focus,
+.gr-filter-group input[type="datetime-local"]:focus {
+  border-color: var(--input-focus); box-shadow: 0 0 0 2px var(--input-shadow);
+}
+.gr-filter-group select option { background: var(--opt-bg); color: var(--input-color); }
+.gr-filter-group input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: var(--cal-icon-filter, invert(.6));
+}
+
+.gr-btn-apply {
+  height: 32px; padding: 0 18px; font-size: .78rem; font-weight: 600;
+  background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+  border: none; border-radius: 6px; color: #fff; cursor: pointer;
+  box-shadow: 0 0 14px rgba(14,165,233,.35); transition: box-shadow .2s, transform .1s;
+}
+.gr-btn-apply:hover { box-shadow: 0 0 22px rgba(14,165,233,.6); transform: translateY(-1px); }
+.gr-btn-apply:active { transform: translateY(0); }
+
+.gr-error {
+  background: var(--err-bg); border: 1px solid var(--err-border);
+  border-radius: 8px; padding: 10px 16px; color: var(--err-color);
+  font-size: .82rem; margin-bottom: 16px;
+}
+
+.gr-table-wrap {
+  background: linear-gradient(135deg, var(--panel-s) 0%, var(--panel-e) 100%);
+  border: 1px solid var(--panel-border); border-radius: 12px;
+  overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.08);
+}
+.gr-unit-badge {
+  display: inline-block; padding: 2px 10px;
+  background: var(--badge-bg); border: 1px solid var(--badge-border);
+  border-radius: 20px; font-size: .7rem; font-weight: 700; color: var(--badge-color);
+  letter-spacing: .08em;
+}
+table.gov-table { border-collapse: collapse; width: 100%; font-size: .78rem; }
+table.gov-table thead { position: sticky; top: 0; z-index: 1; }
+table.gov-table th {
+  background: var(--th-bg); color: var(--th-color);
+  padding: 8px 10px; white-space: nowrap; text-align: center;
+  font-size: .65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  border-bottom: 1px solid var(--panel-border);
+}
+table.gov-table td {
+  padding: 5px 10px; white-space: nowrap; text-align: center;
+  border-bottom: 1px solid var(--td-border); color: var(--text-2);
+}
+table.gov-table tr:nth-child(even) td { background: var(--td-even); }
+table.gov-table tr:nth-child(odd)  td { background: transparent; }
+table.gov-table tr:hover td { background: var(--td-hover); color: var(--td-hover-c); }
+table.gov-table tr.total-row td {
+  background: var(--tr-bg) !important; border-top: 1px solid var(--tr-border);
+  font-weight: 700; color: var(--tr-color);
+}
+.delta-pos   { background: var(--dp-bg)   !important; color: var(--dp-color)   !important; font-weight: 600; }
+.delta-neg   { background: var(--dn-bg)   !important; color: var(--dn-color)   !important; font-weight: 600; }
+.delta-total { background: var(--dtot-bg) !important; color: var(--dtot-color) !important; font-weight: 700; }
+.no-data-row td { color: var(--text-faint); font-style: italic; padding: 24px; }
+
+/* Calendar icon — invert for dark, keep natural for light */
+[data-theme="dark"]  .gr-filter-group input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(.6); }
+[data-theme="light"] .gr-filter-group input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: none; opacity: .6; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gr-page">
+
+  {# ── Page title ── #}
+  <div class="gr-title">
+    <i class="bi bi-activity"></i> Governor Response
+    <span class="gr-unit-badge ms-2">{{ data_rows|length }} units</span>
+  </div>
+
+  {# ── Chart ── #}
+  <div class="gr-chart-card">
+    <div class="gr-chart-label">KSA System Frequency &nbsp;·&nbsp; {{ dbefore }} → {{ dafter }}</div>
+    <div class="gr-chart-wrap">
+      <canvas id="freqChart"></canvas>
+    </div>
+  </div>
+
+  {# ── Filter panel ── #}
+  <div class="gr-filter-panel">
+    <form id="frmFilter" method="get" action="{{ url_for('dataanalysis.governorresponse') }}">
+    <div class="gr-filter-row">
+
+      <div class="gr-filter-group">
+        <label>Region</label>
+        <select name="region" id="selRegion" onchange="submitFilter()">
+          <option value="%"{% if region == '%' %} selected{% endif %}>All [{{ regions|length }}]</option>
+          {% for r in regions %}
+          <option value="{{ r.dist }}"{% if r.dist == region %} selected{% endif %}>{{ r.dist }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="gr-filter-group">
+        <label>Substation</label>
+        <select name="substn" id="selSubstn" onchange="submitFilter()">
+          <option value="%"{% if substn == '%' %} selected{% endif %}>All [{{ substns|length }}]</option>
+          {% for s in substns %}
+          <option value="{{ s.dist }}"{% if s.dist == substn %} selected{% endif %}>{{ s.dist }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="gr-filter-group">
+        <label>Dev Type</label>
+        <select name="devtyp" id="selDevtyp" onchange="submitFilter()">
+          <option value="%"{% if devtyp == '%' %} selected{% endif %}>All [{{ devtyps|length }}]</option>
+          {% for d in devtyps %}
+          <option value="{{ d.dist }}"{% if d.dist == devtyp %} selected{% endif %}>{{ d.dist }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="gr-filter-group">
+        <label>Device</label>
+        <select name="device" id="selDevice" onchange="submitFilter()">
+          <option value="%"{% if device == '%' %} selected{% endif %}>All [{{ devices|length }}]</option>
+          {% for d in devices %}
+          <option value="{{ d.dist }}"{% if d.dist == device %} selected{% endif %}>{{ d.dist }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="gr-filter-group">
+        <label>Before</label>
+        <input type="datetime-local" name="dbefore" id="inpDbefore" value="{{ dl_dbefore }}" onchange="submitFilter()">
+      </div>
+
+      <div class="gr-filter-group">
+        <label>After</label>
+        <input type="datetime-local" name="dafter" id="inpDafter" value="{{ dl_dafter }}" onchange="submitFilter()">
+      </div>
+
+      <div class="gr-filter-group">
+        <label>Response 1</label>
+        <input type="datetime-local" name="resp1" id="inpResp1" value="{{ dl_resp1 }}" onchange="submitFilter()">
+      </div>
+
+      <div class="gr-filter-group">
+        <label>Response 2</label>
+        <input type="datetime-local" name="resp2" id="inpResp2" value="{{ dl_resp2 }}" onchange="submitFilter()">
+      </div>
+
+      <div class="gr-filter-group">
+        <label>Response 3</label>
+        <input type="datetime-local" name="resp3" id="inpResp3" value="{{ dl_resp3 }}" onchange="submitFilter()">
+      </div>
+
+      <div class="gr-filter-group" style="justify-content:flex-end">
+        <button type="submit" class="gr-btn-apply">Apply</button>
+      </div>
+
+    </div>
+    </form>
+  </div>
+
+  {# ── Error banner ── #}
+  {% if error %}
+  <div class="gr-error"><i class="bi bi-exclamation-triangle me-2"></i>{{ error }}</div>
+  {% endif %}
+
+  {# ── Results table ── #}
+  {% if data_rows or not error %}
+  <div class="gr-table-wrap" style="overflow-x:auto">
+    <table class="gov-table">
+      <thead>
+        <tr>
+          <th>Region</th>
+          <th>Substation</th>
+          <th>Device Type</th>
+          <th>Device</th>
+          <th>Before</th>
+          <th>After</th>
+          <th>After − Before</th>
+          <th>Response 1</th>
+          <th>After − Resp 1</th>
+          <th>Response 2</th>
+          <th>After − Resp 2</th>
+          <th>Response 3</th>
+          <th>After − Resp 3</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data_rows %}
+        <tr>
+          <td>{{ row.region }}</td>
+          <td>{{ row.substn }}</td>
+          <td>{{ row.devtyp }}</td>
+          <td>{{ row.device }}</td>
+          <td>{{ row.before_val }}</td>
+          <td>{{ row.after_val }}</td>
+          <td class="{% if row.delta1 > 0 %}delta-pos{% elif row.delta1 < 0 %}delta-neg{% endif %}">{{ row.delta1 }}</td>
+          <td>{{ row.resp1_val }}</td>
+          <td class="{% if row.delta2 > 0 %}delta-pos{% elif row.delta2 < 0 %}delta-neg{% endif %}">{{ row.delta2 }}</td>
+          <td>{{ row.resp2_val }}</td>
+          <td class="{% if row.delta3 > 0 %}delta-pos{% elif row.delta3 < 0 %}delta-neg{% endif %}">{{ row.delta3 }}</td>
+          <td>{{ row.resp3_val }}</td>
+          <td class="{% if row.delta4 > 0 %}delta-pos{% elif row.delta4 < 0 %}delta-neg{% endif %}">{{ row.delta4 }}</td>
+        </tr>
+        {% endfor %}
+        {% if data_rows %}
+        <tr class="total-row">
+          <td colspan="5"></td>
+          <td style="text-align:right;font-weight:700;letter-spacing:.06em">TOTAL</td>
+          <td class="delta-total">{{ td1 }}</td>
+          <td></td>
+          <td class="delta-total">{{ td2 }}</td>
+          <td></td>
+          <td class="delta-total">{{ td3 }}</td>
+          <td></td>
+          <td class="delta-total">{{ td4 }}</td>
+        </tr>
+        {% endif %}
+        {% if not data_rows and not error %}
+        <tr class="no-data-row">
+          <td colspan="13">No data for the selected time range and filters.</td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var freqLabels = {{ freq_data | map(attribute='ts')    | list | tojson }};
+var freqValues = {{ freq_data | map(attribute='value') | list | tojson }};
+
+function _chartColors() {
+  var dark = document.documentElement.getAttribute('data-theme') !== 'light';
+  return {
+    line:          dark ? '#f97316'                  : '#ea580c',
+    glowColor:     dark ? 'rgba(249,115,22,.65)'     : 'rgba(234,88,12,.55)',
+    gradTop:       dark ? 'rgba(249,115,22,.42)'     : 'rgba(234,88,12,.35)',
+    gradMid:       dark ? 'rgba(249,115,22,.14)'     : 'rgba(234,88,12,.10)',
+    gradBot:       dark ? 'rgba(249,115,22,.00)'     : 'rgba(234,88,12,.00)',
+    refLine:       dark ? 'rgba(56,189,248,.50)'     : 'rgba(2,132,199,.55)',
+    tick:          dark ? '#3d5170'                  : '#94a3b8',
+    grid:          dark ? 'rgba(255,255,255,.04)'    : 'rgba(0,0,0,.06)',
+    borderColor:   dark ? 'rgba(255,255,255,.06)'    : 'rgba(0,0,0,.08)',
+    legendMain:    dark ? '#fdba74'                  : '#c2410c',
+    legendRef:     dark ? '#7dd3fc'                  : '#0369a1',
+    tooltipBg:     dark ? 'rgba(5,10,24,.97)'        : 'rgba(255,255,255,.98)',
+    tooltipTitle:  dark ? '#fdba74'                  : '#c2410c',
+    tooltipBody:   dark ? '#94a3b8'                  : '#475569',
+    tooltipBorder: dark ? 'rgba(249,115,22,.30)'     : 'rgba(234,88,12,.30)',
+  };
+}
+
+var ctx = document.getElementById('freqChart').getContext('2d');
+var _c  = _chartColors();
+
+function _makeGrad() {
+  var g = ctx.createLinearGradient(0, 0, 0, 560);
+  g.addColorStop(0,   _c.gradTop);
+  g.addColorStop(0.5, _c.gradMid);
+  g.addColorStop(1,   _c.gradBot);
+  return g;
+}
+
+/* Canvas background */
+var bgPlugin = {
+  id: 'chartBg',
+  beforeDraw: function(chart) {
+    var dark = document.documentElement.getAttribute('data-theme') !== 'light';
+    var c2 = chart.ctx;
+    c2.save();
+    c2.fillStyle = dark ? '#080f1f' : '#eef4ff';
+    c2.fillRect(0, 0, chart.width, chart.height);
+    c2.restore();
+  }
+};
+
+/* Glow effect on the main frequency line only */
+var glowPlugin = {
+  id: 'lineGlow',
+  beforeDatasetDraw: function(chart, args) {
+    if (args.index !== 0) return;
+    chart.ctx.shadowColor = _chartColors().glowColor;
+    chart.ctx.shadowBlur  = 14;
+  },
+  afterDatasetDraw: function(chart, args) {
+    if (args.index !== 0) return;
+    chart.ctx.shadowColor = 'transparent';
+    chart.ctx.shadowBlur  = 0;
+  }
+};
+
+var freqChart = new Chart(ctx, {
+  type: 'line',
+  plugins: [bgPlugin, glowPlugin],
+  data: {
+    labels: freqLabels,
+    datasets: [
+      {
+        label: 'KSA Frequency (Hz)',
+        data: freqValues,
+        borderColor: _c.line,
+        backgroundColor: _makeGrad(),
+        borderWidth: 2.5,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: _c.line,
+        pointHoverBorderColor: '#fff',
+        pointHoverBorderWidth: 2,
+        tension: 0.38,
+        fill: true,
+        order: 1,
+      },
+      {
+        label: '+0.05 Hz',
+        data: freqLabels.map(function() { return 60.05; }),
+        borderColor: _c.refLine,
+        borderWidth: 1,
+        borderDash: [6, 5],
+        pointRadius: 0,
+        tension: 0,
+        fill: false,
+        order: 2,
+      },
+      {
+        label: '−0.05 Hz',
+        data: freqLabels.map(function() { return 59.95; }),
+        borderColor: _c.refLine,
+        borderWidth: 1,
+        borderDash: [6, 5],
+        pointRadius: 0,
+        tension: 0,
+        fill: false,
+        order: 3,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 700, easing: 'easeOutCubic' },
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {
+        labels: {
+          color: _c.legendMain,
+          font: { size: 11, weight: '600' },
+          boxWidth: 24,
+          boxHeight: 2,
+          padding: 20,
+          generateLabels: function(chart) {
+            var labels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+            if (labels[0]) labels[0].fontColor = _chartColors().legendMain;
+            if (labels[1]) labels[1].fontColor = _chartColors().legendRef;
+            if (labels[2]) labels[2].fontColor = _chartColors().legendRef;
+            return labels;
+          }
+        }
+      },
+      title: { display: false },
+      tooltip: {
+        backgroundColor: _c.tooltipBg,
+        titleColor: _c.tooltipTitle,
+        bodyColor: _c.tooltipBody,
+        borderColor: _c.tooltipBorder,
+        borderWidth: 1,
+        padding: { x: 14, y: 10 },
+        cornerRadius: 10,
+        caretSize: 6,
+        displayColors: true,
+        boxWidth: 10,
+        boxHeight: 10,
+        callbacks: {
+          label: function(item) {
+            var v = item.parsed.y;
+            return '  ' + item.dataset.label + ': ' + (v !== null ? v.toFixed(3) + ' Hz' : '—');
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color: _c.tick, font: { size: 9 }, maxTicksLimit: 20, maxRotation: 30, padding: 6 },
+        grid:   { color: _c.grid, lineWidth: 1 },
+        border: { color: _c.borderColor },
+      },
+      y: {
+        ticks: { color: _c.tick, font: { size: 10 }, padding: 8, callback: function(v) { return v.toFixed(2); } },
+        grid:   { color: _c.grid, lineWidth: 1 },
+        border: { color: _c.borderColor },
+      }
+    }
+  }
+});
+
+function onThemeChange() {
+  var c = _chartColors();
+
+  freqChart.data.datasets[0].borderColor     = c.line;
+  freqChart.data.datasets[0].backgroundColor = _makeGrad();
+  freqChart.data.datasets[1].borderColor     = c.refLine;
+  freqChart.data.datasets[2].borderColor     = c.refLine;
+
+  var lo = freqChart.options;
+  lo.plugins.legend.labels.color     = c.legendMain;
+  lo.plugins.tooltip.backgroundColor = c.tooltipBg;
+  lo.plugins.tooltip.titleColor      = c.tooltipTitle;
+  lo.plugins.tooltip.bodyColor       = c.tooltipBody;
+  lo.plugins.tooltip.borderColor     = c.tooltipBorder;
+  lo.scales.x.ticks.color  = c.tick;
+  lo.scales.x.grid.color   = c.grid;
+  lo.scales.x.border.color = c.borderColor;
+  lo.scales.y.ticks.color  = c.tick;
+  lo.scales.y.grid.color   = c.grid;
+  lo.scales.y.border.color = c.borderColor;
+
+  freqChart.update();
+}
+
+function submitFilter() {
+  document.getElementById('frmFilter').submit();
+}
+</script>
+{% endblock %}

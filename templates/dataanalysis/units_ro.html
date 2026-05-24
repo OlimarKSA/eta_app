@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — e-terraarchive{% endblock %}
+
+{% block head_extra %}
+<style>
+.ro-page {
+  background: var(--app-bg); min-height: calc(100vh - 56px);
+  margin: -16px -12px 0; padding: 20px 20px 60px; color: var(--text);
+}
+
+.ro-title {
+  font-size: 1.1rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent); display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+}
+.ro-title::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--panel-border-a), transparent);
+}
+.ro-badge {
+  display: inline-block; padding: 2px 10px;
+  background: var(--badge-bg); border: 1px solid var(--badge-border);
+  border-radius: 20px; font-size: .7rem; font-weight: 700; color: var(--badge-color);
+  letter-spacing: .08em;
+}
+
+.ro-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-bottom: 14px; }
+.ro-filter-group { display: flex; flex-direction: column; gap: 3px; }
+.ro-filter-group label {
+  font-size: .6rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--lbl-color);
+}
+.ro-filter-group input {
+  font-size: .78rem; height: 30px; padding: 2px 8px;
+  background: var(--input-bg); color: var(--input-color);
+  border: 1px solid var(--input-border); border-radius: 6px; outline: none;
+  transition: border-color .2s;
+}
+.ro-filter-group input:focus { border-color: var(--input-focus); box-shadow: 0 0 0 2px var(--input-shadow); }
+.ro-filter-group input::placeholder { color: var(--text-faint); opacity: 1; }
+
+.ro-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 14px; font-size: .75rem; font-weight: 600;
+  border: none; border-radius: 6px; cursor: pointer; transition: box-shadow .2s, transform .1s;
+}
+.ro-btn:active { transform: translateY(1px); }
+.ro-btn-primary {
+  background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+  color: #fff; box-shadow: 0 0 12px rgba(14,165,233,.3);
+}
+.ro-btn-primary:hover { box-shadow: 0 0 20px rgba(14,165,233,.55); }
+
+.ro-alert { border-radius: 8px; padding: 10px 16px; font-size: .82rem; margin-bottom: 12px; display: none; }
+.ro-alert-danger {
+  background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-color);
+}
+
+.ro-table-card {
+  background: linear-gradient(135deg, var(--panel-s) 0%, var(--panel-e) 100%);
+  border: 1px solid var(--panel-border); border-radius: 12px;
+  overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.08); position: relative;
+}
+.ro-table-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--top-line);
+}
+.ro-table-wrap { overflow-x: auto; max-height: 70vh; overflow-y: auto; }
+
+table.ro-table { border-collapse: collapse; width: 100%; font-size: .78rem; }
+table.ro-table thead { position: sticky; top: 0; z-index: 2; }
+table.ro-table th {
+  background: var(--th-bg); color: var(--th-color); padding: 8px 10px;
+  white-space: nowrap; text-align: center;
+  font-size: .65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  border-bottom: 1px solid var(--panel-border);
+}
+table.ro-table td {
+  padding: 5px 10px; white-space: nowrap; text-align: center;
+  border-bottom: 1px solid var(--td-border); color: var(--text-2);
+}
+table.ro-table tr:nth-child(even) td { background: var(--td-even); }
+table.ro-table tr:hover td { background: var(--td-hover); color: var(--td-hover-c); }
+.ro-loading { text-align: center; padding: 30px; color: var(--load-color); font-size: .85rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ro-page">
+
+  <div class="ro-title">
+    <i class="bi bi-table"></i> {{ page_title }}
+    <span class="ro-badge" id="rowCountBadge">loading…</span>
+  </div>
+
+  <div class="ro-alert ro-alert-danger" id="alertDanger"></div>
+
+  <!-- Toolbar -->
+  <div class="ro-toolbar">
+    {% for f in filter_defs %}
+    <div class="ro-filter-group">
+      <label>{{ f.label }}</label>
+      <input type="text" id="f_{{ f.id }}" placeholder="search…" style="width:{{ f.width }}px">
+    </div>
+    {% endfor %}
+    <div class="ro-filter-group">
+      <label>&nbsp;</label>
+      <button class="ro-btn ro-btn-primary" onclick="loadRows()">
+        <i class="bi bi-search"></i> Search
+      </button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="ro-table-card">
+    <div class="ro-table-wrap">
+      <table class="ro-table">
+        <thead id="roHead"></thead>
+        <tbody id="roBody">
+          <tr><td colspan="20" class="ro-loading"><i class="bi bi-hourglass-split me-2"></i>Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const SCHEMA_URL = "{{ api_schema_url }}";
+const ROWS_URL   = "{{ api_rows_url }}";
+const FILTER_IDS = {{ filter_defs | map(attribute='id') | list | tojson }};
+
+let _cols = [];
+let _debounce = null;
+
+async function init() {
+  const r = await fetch(SCHEMA_URL);
+  const d = await r.json();
+  _cols = d.columns || [];
+  buildHeader();
+
+  FILTER_IDS.forEach(id => {
+    const el = document.getElementById('f_' + id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      clearTimeout(_debounce);
+      _debounce = setTimeout(loadRows, 300);
+    });
+  });
+
+  await loadRows();
+}
+
+function buildHeader() {
+  document.getElementById('roHead').innerHTML =
+    '<tr>' + _cols.map(c => `<th>${c.column_name}</th>`).join('') + '</tr>';
+}
+
+async function loadRows() {
+  clearTimeout(_debounce);
+  const params = new URLSearchParams();
+  FILTER_IDS.forEach(id => {
+    const el = document.getElementById('f_' + id);
+    if (el) params.set(id, el.value.trim());
+  });
+
+  const colspan = _cols.length || 20;
+  document.getElementById('roBody').innerHTML =
+    `<tr><td colspan="${colspan}" class="ro-loading"><i class="bi bi-arrow-repeat me-2"></i>Loading…</td></tr>`;
+
+  try {
+    const r = await fetch(ROWS_URL + '?' + params.toString());
+    const d = await r.json();
+
+    document.getElementById('rowCountBadge').textContent = (d.count ?? 0) + ' rows';
+    document.getElementById('alertDanger').style.display = 'none';
+
+    if (!d.success) { showError(d.error || 'Failed to load.'); return; }
+
+    if (!d.data.length) {
+      document.getElementById('roBody').innerHTML =
+        `<tr><td colspan="${colspan}" class="ro-loading" style="color:var(--text-faint)">No records found.</td></tr>`;
+      return;
+    }
+
+    document.getElementById('roBody').innerHTML = d.data.map(row =>
+      '<tr>' + _cols.map(c => `<td>${esc(row[c.column_name.toLowerCase()] ?? '')}</td>`).join('') + '</tr>'
+    ).join('');
+
+  } catch (e) {
+    showError('Network error: ' + e.message);
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('alertDanger');
+  el.innerHTML = `<i class="bi bi-exclamation-triangle me-2"></i>${esc(msg)}`;
+  el.style.display = 'block';
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+init();
+</script>
+{% endblock %}

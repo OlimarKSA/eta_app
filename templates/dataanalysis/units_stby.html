@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+{% block title %}Units Standby — e-terraarchive{% endblock %}
+
+{% block head_extra %}
+<style>
+/* ── Page skin ── */
+.us-page { background:#0b0f1a; min-height:calc(100vh - 56px); margin:-16px -12px 0; padding:20px 20px 60px; color:#e2e8f0; }
+
+/* ── Title ── */
+.us-title {
+  font-size:1.1rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+  color:#7dd3fc; text-shadow:0 0 12px rgba(125,211,252,.5);
+  display:flex; align-items:center; gap:10px; margin-bottom:16px;
+}
+.us-title::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(125,211,252,.4),transparent); }
+.us-badge {
+  display:inline-block; padding:2px 10px;
+  background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.3);
+  border-radius:20px; font-size:.7rem; font-weight:700; color:#38bdf8; letter-spacing:.08em;
+}
+
+/* ── Toolbar ── */
+.us-toolbar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px;
+}
+.us-filter-group { display:flex; flex-direction:column; gap:3px; }
+.us-filter-group label { font-size:.6rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:#64748b; }
+.us-filter-group input,
+.us-filter-group select {
+  font-size:.78rem; height:30px; padding:2px 8px;
+  background:#0b0f1a; color:#cbd5e1;
+  border:1px solid rgba(125,211,252,.25); border-radius:6px;
+  outline:none; transition:border-color .2s;
+}
+.us-filter-group input:focus,
+.us-filter-group select:focus { border-color:#38bdf8; }
+.us-filter-group select option { background:#1e293b; }
+
+.us-btn {
+  display:inline-flex; align-items:center; gap:5px;
+  height:30px; padding:0 14px; font-size:.75rem; font-weight:600; letter-spacing:.04em;
+  border:none; border-radius:6px; cursor:pointer; transition:box-shadow .2s, transform .1s; text-decoration:none;
+}
+.us-btn:active { transform:translateY(1px); }
+.us-btn-primary { background:linear-gradient(135deg,#0ea5e9,#3b82f6); color:#fff; box-shadow:0 0 12px rgba(14,165,233,.3); }
+.us-btn-primary:hover { box-shadow:0 0 20px rgba(14,165,233,.55); }
+.us-btn-success { background:linear-gradient(135deg,#10b981,#059669); color:#fff; box-shadow:0 0 12px rgba(16,185,129,.3); }
+.us-btn-success:hover { box-shadow:0 0 20px rgba(16,185,129,.55); }
+.us-btn-warning { background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; box-shadow:0 0 10px rgba(245,158,11,.25); padding:0 10px; }
+.us-btn-danger  { background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; box-shadow:0 0 10px rgba(239,68,68,.25); padding:0 10px; }
+.us-btn-sm { height:26px; font-size:.7rem; }
+
+.ms-auto-flex { margin-left:auto; }
+
+/* ── Table card ── */
+.us-table-card {
+  background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
+  border:1px solid rgba(125,211,252,.12); border-radius:12px;
+  overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.3);
+  position:relative;
+}
+.us-table-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,transparent,#7dd3fc,#38bdf8,transparent);
+}
+.us-table-wrap { overflow-x:auto; max-height:65vh; overflow-y:auto; }
+
+table.us-table { border-collapse:collapse; width:100%; font-size:.78rem; }
+table.us-table thead { position:sticky; top:0; z-index:2; }
+table.us-table th {
+  background:#0b1628; color:#7dd3fc; padding:8px 10px;
+  white-space:nowrap; text-align:center;
+  font-size:.65rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+  border-bottom:1px solid rgba(125,211,252,.2);
+}
+table.us-table td {
+  padding:5px 10px; white-space:nowrap; text-align:center;
+  border-bottom:1px solid rgba(255,255,255,.04); color:#cbd5e1;
+}
+table.us-table tr:nth-child(even) td { background:rgba(255,255,255,.02); }
+table.us-table tr:hover td { background:rgba(125,211,252,.06); color:#e2e8f0; }
+.us-actions-td { white-space:nowrap; }
+
+/* ── Status messages ── */
+.us-alert {
+  border-radius:8px; padding:10px 16px; font-size:.82rem; margin-bottom:12px;
+  display:none;
+}
+.us-alert-success { background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.35); color:#6ee7b7; }
+.us-alert-danger  { background:rgba(239,68,68,.12);  border:1px solid rgba(239,68,68,.35);  color:#fca5a5; }
+
+/* ── Loading spinner ── */
+.us-loading { text-align:center; padding:30px; color:#475569; font-size:.85rem; }
+
+/* ── Modal overlay ── */
+.us-modal-bg {
+  display:none; position:fixed; inset:0; z-index:1050;
+  background:rgba(0,0,0,.65); backdrop-filter:blur(4px);
+  align-items:center; justify-content:center;
+}
+.us-modal-bg.active { display:flex; }
+.us-modal {
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  border:1px solid rgba(125,211,252,.22); border-radius:14px;
+  box-shadow:0 0 40px rgba(125,211,252,.1), 0 20px 60px rgba(0,0,0,.5);
+  width:520px; max-width:95vw; max-height:90vh;
+  display:flex; flex-direction:column; position:relative; overflow:hidden;
+}
+.us-modal::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,transparent,#7dd3fc,#38bdf8,transparent);
+}
+.us-modal-header {
+  padding:16px 20px 12px; border-bottom:1px solid rgba(125,211,252,.15);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.us-modal-title { font-size:.95rem; font-weight:700; color:#7dd3fc; letter-spacing:.06em; text-transform:uppercase; }
+.us-modal-close {
+  background:none; border:none; color:#64748b; font-size:1.2rem; cursor:pointer;
+  line-height:1; transition:color .2s;
+}
+.us-modal-close:hover { color:#e2e8f0; }
+.us-modal-body { padding:16px 20px; overflow-y:auto; flex:1; }
+.us-modal-footer { padding:12px 20px; border-top:1px solid rgba(125,211,252,.15); display:flex; gap:8px; justify-content:flex-end; }
+
+.us-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.us-field { display:flex; flex-direction:column; gap:4px; }
+.us-field label { font-size:.65rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:#64748b; }
+.us-field input, .us-field select {
+  font-size:.82rem; padding:6px 10px; height:34px;
+  background:#0b0f1a; color:#e2e8f0;
+  border:1px solid rgba(125,211,252,.2); border-radius:6px; outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.us-field input:focus { border-color:#38bdf8; box-shadow:0 0 0 2px rgba(56,189,248,.15); }
+.us-field.pk-field label::after { content:' ★'; color:#fbbf24; }
+
+/* ── Delete confirm modal ── */
+.us-confirm-modal {
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  border:1px solid rgba(239,68,68,.3); border-radius:14px;
+  box-shadow:0 0 30px rgba(239,68,68,.1), 0 20px 60px rgba(0,0,0,.5);
+  width:380px; max-width:95vw; padding:24px; text-align:center;
+}
+.us-confirm-icon { font-size:2.5rem; color:#ef4444; margin-bottom:12px; }
+.us-confirm-text { color:#cbd5e1; font-size:.88rem; margin-bottom:20px; }
+.us-confirm-text strong { color:#fca5a5; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="us-page">
+
+  <!-- Title -->
+  <div class="us-title">
+    <i class="bi bi-table"></i> Units Standby
+    <span class="us-badge" id="rowCountBadge">loading…</span>
+  </div>
+
+  <!-- Alerts -->
+  <div class="us-alert us-alert-success" id="alertSuccess"></div>
+  <div class="us-alert us-alert-danger"  id="alertDanger"></div>
+
+  <!-- Toolbar -->
+  <div class="us-toolbar">
+    <div class="us-filter-group">
+      <label>Region</label>
+      <input type="text" id="fRegion" placeholder="%" value="%" style="width:100px">
+    </div>
+    <div class="us-filter-group">
+      <label>Substation</label>
+      <input type="text" id="fSubstn" placeholder="%" value="%" style="width:120px">
+    </div>
+    <div class="us-filter-group">
+      <label>Device Type</label>
+      <input type="text" id="fDevtyp" placeholder="%" value="%" style="width:100px">
+    </div>
+    <div class="us-filter-group" style="justify-content:flex-end">
+      <label>&nbsp;</label>
+      <button class="us-btn us-btn-primary" onclick="loadRows()">
+        <i class="bi bi-search"></i> Filter
+      </button>
+    </div>
+    <div class="ms-auto-flex">
+      <button class="us-btn us-btn-success" onclick="openCreate()">
+        <i class="bi bi-plus-lg"></i> Add Record
+      </button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="us-table-card">
+    <div class="us-table-wrap">
+      <table class="us-table" id="usTable">
+        <thead id="usHead"></thead>
+        <tbody id="usBody">
+          <tr><td colspan="20" class="us-loading"><i class="bi bi-hourglass-split me-2"></i>Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ Add / Edit Modal ═══ -->
+<div class="us-modal-bg" id="editModal">
+  <div class="us-modal">
+    <div class="us-modal-header">
+      <span class="us-modal-title" id="modalTitle">Add Record</span>
+      <button class="us-modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="us-modal-body">
+      <div class="us-form-grid" id="modalForm"></div>
+    </div>
+    <div class="us-modal-footer">
+      <button class="us-btn us-btn-primary" onclick="saveRecord()">
+        <i class="bi bi-floppy"></i> Save
+      </button>
+      <button class="us-btn" style="background:rgba(255,255,255,.08);color:#cbd5e1" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Delete Confirm Modal ═══ -->
+<div class="us-modal-bg" id="delModal">
+  <div class="us-confirm-modal">
+    <div class="us-confirm-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+    <div class="us-confirm-text">Delete this record?<br><strong id="delDesc"></strong></div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="us-btn us-btn-danger" onclick="confirmDelete()"><i class="bi bi-trash3"></i> Delete</button>
+      <button class="us-btn" style="background:rgba(255,255,255,.08);color:#cbd5e1" onclick="closeDelModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const SCHEMA_URL = "{{ url_for('dataanalysis.units_stby_schema') }}";
+const ROWS_URL   = "{{ url_for('dataanalysis.units_stby_rows') }}";
+
+let _cols    = [];   // [{column_name, data_type, nullable, ...}]
+let _pkCols  = new Set();
+let _editRow = null; // current row being edited (null = create)
+let _delRowid = null;
+
+/* ── Bootstrap ── */
+async function init() {
+  const r = await fetch(SCHEMA_URL);
+  const d = await r.json();
+  _cols   = d.columns;
+  _pkCols = new Set((d.pk_columns || []).map(c => c.toUpperCase()));
+  buildHeader();
+  await loadRows();
+}
+
+function buildHeader() {
+  const th = (t, extra='') => `<th${extra}>${t}</th>`;
+  document.getElementById('usHead').innerHTML =
+    '<tr>' + _cols.map(c => th(c.column_name)).join('') + th('Actions', ' style="min-width:100px"') + '</tr>';
+}
+
+async function loadRows() {
+  const region = document.getElementById('fRegion').value || '%';
+  const substn = document.getElementById('fSubstn').value || '%';
+  const devtyp = document.getElementById('fDevtyp').value || '%';
+  const url = ROWS_URL + `?region=${encodeURIComponent(region)}&substn=${encodeURIComponent(substn)}&devtyp=${encodeURIComponent(devtyp)}`;
+
+  document.getElementById('usBody').innerHTML =
+    '<tr><td colspan="' + (_cols.length + 1) + '" class="us-loading"><i class="bi bi-arrow-repeat me-2"></i>Loading…</td></tr>';
+
+  const r = await fetch(url);
+  const d = await r.json();
+
+  document.getElementById('rowCountBadge').textContent = (d.count ?? 0) + ' rows';
+
+  if (!d.success) { showAlert('danger', d.error || 'Failed to load rows.'); return; }
+  if (!d.data.length) {
+    document.getElementById('usBody').innerHTML =
+      '<tr><td colspan="' + (_cols.length + 1) + '" class="us-loading" style="color:#475569">No records found.</td></tr>';
+    return;
+  }
+
+  document.getElementById('usBody').innerHTML = d.data.map(row => {
+    const cells = _cols.map(c => `<td>${esc(row[c.column_name.toLowerCase()] ?? '')}</td>`).join('');
+    const rowid = row['rowid_'] ?? '';
+    const label = esc(row[_cols[0]?.column_name.toLowerCase()] ?? rowid);
+    return `<tr>
+      ${cells}
+      <td class="us-actions-td">
+        <button class="us-btn us-btn-warning us-btn-sm" onclick='openEdit(${JSON.stringify(row)})'>
+          <i class="bi bi-pencil-fill"></i>
+        </button>
+        <button class="us-btn us-btn-danger us-btn-sm" onclick='openDel("${esc(rowid)}","${label}")' style="margin-left:4px">
+          <i class="bi bi-trash3-fill"></i>
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── Modal: Create ── */
+function openCreate() {
+  _editRow = null;
+  document.getElementById('modalTitle').textContent = 'Add Record';
+  renderForm({});
+  document.getElementById('editModal').classList.add('active');
+}
+
+/* ── Modal: Edit ── */
+function openEdit(row) {
+  _editRow = row;
+  document.getElementById('modalTitle').textContent = 'Edit Record';
+  renderForm(row);
+  document.getElementById('editModal').classList.add('active');
+}
+
+function renderForm(row) {
+  document.getElementById('modalForm').innerHTML = _cols.map(c => {
+    const key = c.column_name.toLowerCase();
+    const val = esc(row[key] ?? '');
+    const isPk = _pkCols.has(c.column_name.toUpperCase());
+    const label = c.column_name + (c.nullable === 'N' ? ' *' : '');
+    return `<div class="us-field ${isPk ? 'pk-field' : ''}">
+      <label>${label}</label>
+      <input type="text" id="f_${c.column_name}" value="${val}"
+             ${isPk && _editRow ? 'readonly style="opacity:.5"' : ''}>
+    </div>`;
+  }).join('');
+}
+
+async function saveRecord() {
+  const payload = {};
+  _cols.forEach(c => {
+    const el = document.getElementById('f_' + c.column_name);
+    if (el) payload[c.column_name] = el.value;
+  });
+
+  let res;
+  if (_editRow) {
+    payload['rowid_'] = _editRow['rowid_'];
+    res = await fetch(ROWS_URL, { method:'PUT',  headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  } else {
+    res = await fetch(ROWS_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  }
+
+  const d = await res.json();
+  if (d.success) {
+    closeModal();
+    showAlert('success', _editRow ? 'Record updated successfully.' : 'Record created successfully.');
+    await loadRows();
+  } else {
+    showAlert('danger', d.error || 'Save failed.');
+  }
+}
+
+function closeModal() {
+  document.getElementById('editModal').classList.remove('active');
+  _editRow = null;
+}
+
+/* ── Modal: Delete ── */
+function openDel(rowid, label) {
+  _delRowid = rowid;
+  document.getElementById('delDesc').textContent = label;
+  document.getElementById('delModal').classList.add('active');
+}
+
+async function confirmDelete() {
+  const res = await fetch(ROWS_URL, {
+    method: 'DELETE',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({rowid_: _delRowid}),
+  });
+  const d = await res.json();
+  closeDelModal();
+  if (d.success) {
+    showAlert('success', 'Record deleted.');
+    await loadRows();
+  } else {
+    showAlert('danger', d.error || 'Delete failed.');
+  }
+}
+
+function closeDelModal() {
+  document.getElementById('delModal').classList.remove('active');
+  _delRowid = null;
+}
+
+/* ── Helpers ── */
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showAlert(type, msg) {
+  const ok  = document.getElementById('alertSuccess');
+  const err = document.getElementById('alertDanger');
+  ok.style.display = 'none';
+  err.style.display = 'none';
+  const el = type === 'success' ? ok : err;
+  el.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>${esc(msg)}`;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 5000);
+}
+
+/* ── Filter on Enter ── */
+['fRegion','fSubstn','fDevtyp'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') loadRows(); });
+});
+
+/* ── Close modals on backdrop click ── */
+document.getElementById('editModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.getElementById('delModal').addEventListener('click',  e => { if (e.target === e.currentTarget) closeDelModal(); });
+
+init();
+</script>
+{% endblock %}

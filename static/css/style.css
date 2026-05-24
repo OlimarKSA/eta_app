@@ -1,0 +1,142 @@
+/* ──────────────────────────────────────────────────────────
+   ANALOG_DONE Web App — custom styles
+────────────────────────────────────────────────────────── */
+
+:root {
+  --brand-primary: #0d6efd;
+  --flag-good:     #198754;
+  --flag-suspect:  #ffc107;
+  --flag-garbage:  #dc3545;
+  --row-commented: #f8f9fa;
+  --row-suspect:   #fffbe6;
+  --row-garbage:   #fff0f0;
+}
+
+body {
+  background: #f0f2f5;
+  font-size: 0.875rem;
+}
+
+/* ── Navbar ─────────────────────────────────────────────── */
+.navbar {
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+
+/* ── Cards ──────────────────────────────────────────────── */
+.card {
+  border: none;
+  border-radius: 8px;
+}
+.card-header {
+  border-radius: 8px 8px 0 0 !important;
+}
+
+/* ── Action bar buttons ──────────────────────────────────── */
+.btn-sm { font-size: 0.8rem; }
+
+/* ── Tabulator overrides ─────────────────────────────────── */
+#dataTable .tabulator {
+  border: none;
+  font-size: 0.78rem;
+}
+#dataTable .tabulator-header {
+  background: #e9ecef;
+  border-bottom: 2px solid #dee2e6;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #495057;
+}
+#dataTable .tabulator-header .tabulator-col {
+  background: transparent;
+}
+#dataTable .tabulator-header-filter input {
+  font-size: 0.72rem;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+#dataTable .tabulator-row {
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.1s;
+}
+#dataTable .tabulator-row:hover {
+  background: #e8f0fe !important;
+}
+#dataTable .tabulator-row.row-commented {
+  background: var(--row-commented) !important;
+  color: #aaa;
+  text-decoration: line-through;
+}
+#dataTable .tabulator-row.row-suspect {
+  background: var(--row-suspect) !important;
+}
+#dataTable .tabulator-row.row-garbage {
+  background: var(--row-garbage) !important;
+}
+
+/* ── Quality flag badges ─────────────────────────────────── */
+.flag-badge {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  line-height: 20px;
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #fff;
+}
+.flag-good    { background: var(--flag-good); }
+.flag-bad     { background: #adb5bd; }
+.flag-suspect { background: var(--flag-suspect); color: #333; }
+.flag-garbage { background: var(--flag-garbage); }
+
+/* ── Inhibit column ─────────────────────────────────────── */
+.inhibit-badge {
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.inhibit-enabled  { background:#d1f5ea; color:#0a5c38; }
+.inhibit-disabled { background:#f5d0d0; color:#721c24; }
+
+/* ── Sub# column ────────────────────────────────────────── */
+.col-sub {
+  font-family: monospace;
+  font-size: 0.75rem;
+  color: #6c757d;
+}
+
+/* ── Numeric cells ──────────────────────────────────────── */
+.cell-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Key cell (long strings) ────────────────────────────── */
+.cell-key {
+  font-family: monospace;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 320px;
+}
+
+/* ── Status bar numbers ─────────────────────────────────── */
+#statTotal, #statVisible { font-size: 0.9rem; }
+
+/* ── Empty state ─────────────────────────────────────────── */
+#emptyState { display: block; }
+
+/* ── Type row label (shown in column tooltip) ────────────── */
+.col-type-tag {
+  font-size: 0.6rem;
+  color: #9da8b3;
+  display: block;
+  line-height: 1;
+}

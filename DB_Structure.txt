@@ -1,0 +1,671 @@
+========================================================================
+  Oracle DB Structure
+  DSN:  NCCEHIS_APP
+  User: eta_master
+  Tables: 25
+========================================================================
+
+────────────────────────────────────────────────────────────────────────
+  SCHEMA: ETA_MASTER
+────────────────────────────────────────────────────────────────────────
+
+  TABLE: RDR_AUDIT_LOG  (11 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRA_TABLE_INDEX                    NUMBER               N     0
+  RDRA_USER_NAME                      VARCHAR2(128)        N     
+  RDRA_ACTION                         CHAR(1)              Y     
+  RDRA_TABLE_NAME                     VARCHAR2(128)        N     
+  RDRA_KEY_NAME                       VARCHAR2(1024)       Y     
+  RDRA_COLUMN_NAME                    VARCHAR2(128)        N     
+  RDRA_OLD_VALUE                      VARCHAR2(100)        Y     
+  RDRA_NEW_VALUE                      VARCHAR2(100)        Y     
+  RDRA_ID                             NUMBER               N     0
+  RDRA_HIST_TIMESTAMP                 DATE                 Y     
+  RDRA_LOG_TIMESTAMP                  DATE                 Y     
+
+  TABLE: RDR_COLUMNS  (19 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRC_HAB_FIELD_NAME                 VARCHAR2(80)         Y     
+  RDRC_RDBMS_COL_NAME                 VARCHAR2(25)         N     
+  RDRC_COMMENT                        VARCHAR2(256)        Y     
+  RDRC_OPTIONS                        VARCHAR2(80)         Y     
+  RDRC_TABLE_NAME                     NUMBER               N     0
+  RDRC_ORDER                          NUMBER               N     0
+  RDRC_KEY_FIELD                      NUMBER               N     0
+  RDRC_TIME_FIELD                     NUMBER               N     0
+  RDRC_STATIC                         NUMBER               N     0
+  RDRC_VALID                          NUMBER               N     1
+  RDRC_UI_ORDER                       NUMBER               N     0
+  RDRC_PRECISION                      NUMBER               N     -1
+  RDRC_HABITAT                        NUMBER               N     1
+  RDRC_CUST_FUNC                      NUMBER               N     0
+  RDRC_EXECUTION_TIME                 NUMBER               N     0
+  RDRC_MRID_FIELD                     NUMBER               N     0
+  RDRC_QUALITY_TYPE                   NUMBER               N     0
+  RDRC_VALUE_FIELD                    NUMBER               N     0
+  RDRC_ID                             NUMBER               N     0
+
+  TABLE: RDR_CONSTANT_TABLE  (3 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRCT_VALUE                         NUMBER               Y     -1
+  RDRCT_SYMBOL                        VARCHAR2(20)         N     
+  RDRCT_COLUMN_NAME                   VARCHAR2(25)         N     
+
+  TABLE: RDR_DATABASES  (11 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRD_ORA_DATABASE                   VARCHAR2(24)         N     
+  RDRD_DSN                            VARCHAR2(64)         N     'eterra_archive'
+  RDRD_ODBC_DRIVER_NAME               VARCHAR2(64)         N     'Oracle in OraHome92'
+  RDRD_ORA_SERVICE                    VARCHAR2(24)         Y     
+  RDRD_ORA_USERNAME                   VARCHAR2(24)         N     'eta_user'
+  RDRD_ORA_PASSWORD                   VARCHAR2(24)         Y     
+  RDRD_USE_EXT_AUTH                   NUMBER               N     0
+  RDRD_INDEX_DIR                      VARCHAR2(512)        Y     
+  RDRD_DATA_DIR                       VARCHAR2(512)        Y     
+  RDRD_SERVER_PORT                    NUMBER               N     1433
+  RDRD_ID                             NUMBER               N     0
+
+  TABLE: RDR_DST_RULE  (15 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  NAME                                VARCHAR2(32)         N     
+  START_YEAR                          NUMBER               Y     
+  END_YEAR                            NUMBER               Y     
+  OFFSET_MINUTES                      NUMBER               Y     
+  START_MONTH                         NUMBER               Y     
+  START_DAY                           NUMBER               Y     
+  START_DAYOFWEEK                     NUMBER               Y     
+  START_HOUR                          NUMBER               Y     
+  START_MINUTE                        NUMBER               Y     
+  END_MONTH                           NUMBER               Y     
+  END_DAY                             NUMBER               Y     
+  END_DAYOFWEEK                       NUMBER               Y     
+  END_HOUR                            NUMBER               Y     
+  END_MINUTE                          NUMBER               Y     
+  ID                                  NUMBER               Y     0
+
+  TABLE: RDR_EDITS  (5 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRE_TABLE_NAME                     VARCHAR2(25)         N     
+  RDRE_TIMESTAMP_DST                  CHAR(1)              N     
+  RDRE_TABLE_INDEX                    VARCHAR2(32)         N     
+  RDRE_ID                             NUMBER               N     0
+  RDRE_TIMESTAMP                      DATE                 Y     
+
+  TABLE: RDR_LOG  (8 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRL_MESSAGE_ID                     VARCHAR2(6)          N     
+  RDRL_SEVERITY                       VARCHAR2(1)          N     
+  RDRL_LOG_MESSAGE                    VARCHAR2(4000)       N     
+  RDRL_RDR_NODE                       VARCHAR2(48)         Y     'unknown'
+  RDRL_SITE                           VARCHAR2(24)         Y     'none'
+  RDRL_RECORDER                       VARCHAR2(25)         Y     
+  RDRL_ID                             NUMBER               N     0
+  RDRL_TIME                           DATE                 Y     
+
+  TABLE: RDR_PARAMETERS  (35 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRP_ARCHIVE_MAX_FILE_SIZE          NUMBER               N     8196000
+  RDRP_DEBUG_CONFIG_DB                NUMBER               N     0
+  RDRP_USE_CFGMAN                     NUMBER               N     0
+  RDRP_DMS_DIR_SCAN_RATE              NUMBER               N     10
+  RDRP_SCAN_RATE                      NUMBER               N     10
+  RDRP_MAX_LOG_ROWS                   NUMBER               N     1000
+  RDRP_MAX_IDLE_SECS                  NUMBER               N     600
+  RDRP_PAD_LOG_ROWS                   NUMBER               N     200
+  RDRP_CONFIG_DB_TIMEOUT              NUMBER               N     1
+  RDRP_ORA_SRC_TIMEOUT                NUMBER               N     10
+  RDRP_ORA_SNK_TIMEOUT                NUMBER               N     5
+  RDRP_ORA_PRG_TIMEOUT                NUMBER               N     10
+  RDRP_ID                             NUMBER               N     0
+  RDRP_ARC_TIME_ZONE_ID               NUMBER               N     2
+  RDRP_TASK_QUEUE_MAX                 NUMBER               N     60
+  RDRP_XFER_POOL_SIZE                 NUMBER               N     20
+  RDRP_PURGE_POOL_SIZE                NUMBER               N     20
+  RDRP_NUM_ROWS_DELETE                NUMBER               N     100
+  RDRP_NUM_DATA_SAMPS_XFER            NUMBER               N     1000
+  RDRP_NUM_HOURS_SELECT               NUMBER               N     25
+  RDRP_ARCHIVE_DIR                    VARCHAR2(128)        N     'ETA_ARCHIVE_DIR'
+  RDRP_HDR_DIR                        VARCHAR2(128)        N     'HABUSER_HDR_RECON'
+  RDRP_HDR_FILE_EXT                   VARCHAR2(32)         N     'dat'
+  RDRP_DMS_DIR                        VARCHAR2(128)        N     'ETA_DMS_DIR'
+  RDRP_DMS_FILE_EXT                   VARCHAR2(8)          N     'ltr'
+  RDRP_WORK_TABLE_METHOD              NUMBER               N     0
+  RDRP_ROLE_METHOD                    NUMBER               N     0
+  RDRP_RDB_ERROR_RETRIES              NUMBER               N     0
+  RDRP_RDB_ERROR_SLEEP                NUMBER               N     0
+  RDRP_WATCHDOG_ABORT_TIMEOUT         NUMBER               N     0
+  RDRP_LOG_TIMINGS                    NUMBER               N     0
+  RDRP_DATA_MERGE                     NUMBER               N     0
+  RDRP_LOG_DIR                        VARCHAR2(128)        N     'ETA_LOGDIR'
+  RDRP_DML_SET_SIZE                   NUMBER               N     65535
+  RDRP_NUM_PROCESS_EDITS              NUMBER               N     20
+
+  TABLE: RDR_QUERY  (5 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRQ_SCOPE                          NUMBER               N     0
+  RDRQ_USER                           VARCHAR2(40)         N     
+  RDRQ_NAME                           VARCHAR2(80)         N     
+  RDRQ_PC                             VARCHAR2(80)         Y     ''
+  RDRQ_QUERY                          CLOB                 Y     
+
+  TABLE: RDR_RECORDERS  (7 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRR_NAME                           VARCHAR2(20)         Y     
+  RDRR_BLDDATE                        VARCHAR2(30)         Y     
+  RDRR_DB_CONNECT_ID                  VARCHAR2(30)         Y     
+  RDRR_VERSION                        VARCHAR2(20)         Y     
+  RDRR_PRIMARY_NODE                   VARCHAR2(24)         Y     
+  RDRR_SHUTDOWN_DATAMAN               NUMBER               N     0
+  RDRR_ID                             NUMBER               N     0
+
+  TABLE: RDR_RECORDER_DATABASES  (4 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRRD_RECORDER_ID                   NUMBER               Y     
+  RDRRD_DATABASE_ID                   NUMBER               Y     
+  RDRRD_STATE                         NUMBER               Y     
+  RDRRD_ID                            NUMBER               N     0
+
+  TABLE: RDR_RECORDER_SITES  (6 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRRS_RECORDER_ID                   NUMBER               Y     
+  RDRRS_SITE_ID                       NUMBER               Y     
+  RDRRS_STATE                         NUMBER               Y     
+  RDRRS_CONNECTED_NODE                VARCHAR2(48)         Y     
+  RDRRS_DATAMAN_NODE                  VARCHAR2(512)        Y     ''
+  RDRRS_ID                            NUMBER               N     0
+
+  TABLE: RDR_SITES  (11 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRS_SITE_NAME                      VARCHAR2(24)         N     
+  RDRS_NODE1                          VARCHAR2(48)         Y     
+  RDRS_NODE2                          VARCHAR2(48)         Y     
+  RDRS_EMS_TIME_FORMAT                VARCHAR2(30)         N     '%d-%b-%Y %H:%M:%S'
+  RDRS_RETRY                          NUMBER               N     10
+  RDRS_SOCKET                         NUMBER               N     8040
+  RDRS_SITE_TYPE                      NUMBER               N     0
+  RDRS_GROUP                          NUMBER               N     0
+  RDRS_TIME_ZONE_ID                   NUMBER               N     2
+  RDRS_USE_FOR_ROLE                   NUMBER               N     0
+  RDRS_ID                             NUMBER               N     0
+
+  TABLE: RDR_TABLE  (50 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRT_DEFINITION_NAME                VARCHAR2(25)         N     
+  RDRT_HAB_APPLICATION                VARCHAR2(8)          N     'na'
+  RDRT_HAB_RECORD                     VARCHAR2(8)          N     'na'
+  RDRT_HAB_DATABASE                   VARCHAR2(16)         N     
+  RDRT_HAB_KEY                        VARCHAR2(1500)       N     '*'
+  RDRT_COMMENT                        VARCHAR2(256)        Y     
+  RDRT_OPTIONS                        VARCHAR2(80)         Y     
+  RDRT_HAB_FAMILY                     VARCHAR2(8)          Y     
+  RDRT_RECORD_SEL_FLD                 VARCHAR2(16)         Y     
+  RDRT_TRIGGER_FLD                    VARCHAR2(9)          Y     
+  RDRT_BOOLEAN_ZERO                   CHAR(8)              Y     
+  RDRT_BOOLEAN_ONE                    CHAR(8)              Y     
+  RDRT_PERMANENT                      NUMBER               N     0
+  RDRT_ORDER                          NUMBER               N     0
+  RDRT_RECORDING_MODE                 NUMBER               N     0
+  RDRT_HISTORY                        NUMBER               N     0
+  RDRT_KEY_TABLE                      NUMBER               N     0
+  RDRT_SITE                           NUMBER               N     1
+  RDRT_RECOVERED                      NUMBER               N     1
+  RDRT_SYNCRONIZE_FLAG_ON             NUMBER               N     0
+  RDRT_AUDIT_LOG                      NUMBER               N     1
+  RDRT_BOOLEAN_TRANSLATE              NUMBER               N     0
+  RDRT_ENABLE_ON_STARTUP              NUMBER               N     0
+  RDRT_LOG_SOURCE_CALLS               NUMBER               N     0
+  RDRT_LOG_SINK_CALLS                 NUMBER               N     0
+  RDRT_RECORDER_ID                    NUMBER               N     1
+  RDRT_SUMMARY_TYPE                   NUMBER               N     0
+  RDRT_ALARM                          NUMBER               N     0
+  RDRT_LOCK                           NUMBER               N     0
+  RDRT_REENABLE_RETRIES               NUMBER               N     0
+  RDRT_RDRT_ID                        NUMBER               Y     
+  RDRT_USE_UTC                        NUMBER               N     0
+  RDRT_CUS_SUMMARY                    NUMBER               N     0
+  RDRT_PCT_CHG                        NUMBER               N     10
+  RDRT_NUM_REQ_SAMPLES                NUMBER               N     50
+  RDRT_USE_VTAB                       NUMBER               N     0
+  RDRT_DELAY_MINS                     NUMBER               N     0
+  RDRT_DATA_SOURCE                    NUMBER               N     0
+  RDRT_TIMESTAMP_SOURCE               NUMBER               N     0
+  RDRT_EXECUTION_RESULTS              NUMBER               N     0
+  RDRT_FILE_DIRECTORY                 VARCHAR2(256)        Y     
+  RDRT_FILE_FILESPEC                  VARCHAR2(256)        Y     
+  RDRT_FILE_SKIPROWS                  VARCHAR2(256)        Y     
+  RDRT_FILE_PP_DIRECTORY              VARCHAR2(256)        Y     
+  RDRT_FILE_SUCCESS_EXT               VARCHAR2(256)        Y     
+  RDRT_FILE_FAIL_EXT                  VARCHAR2(256)        Y     
+  RDRT_FILE_OPTIONS                   VARCHAR2(1024)       Y     
+  RDRT_RECOVERY_MODE                  VARCHAR2(2)          Y     
+  RDRT_AREA                           VARCHAR2(4)          Y     
+  RDRT_ID                             NUMBER               N     0
+
+  TABLE: RDR_TABLE_2025  (50 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRT_DEFINITION_NAME                VARCHAR2(25)         N     
+  RDRT_HAB_APPLICATION                VARCHAR2(8)          N     
+  RDRT_HAB_RECORD                     VARCHAR2(8)          N     
+  RDRT_HAB_DATABASE                   VARCHAR2(16)         N     
+  RDRT_HAB_KEY                        VARCHAR2(1500)       N     
+  RDRT_COMMENT                        VARCHAR2(256)        Y     
+  RDRT_OPTIONS                        VARCHAR2(80)         Y     
+  RDRT_HAB_FAMILY                     VARCHAR2(8)          Y     
+  RDRT_RECORD_SEL_FLD                 VARCHAR2(16)         Y     
+  RDRT_TRIGGER_FLD                    VARCHAR2(9)          Y     
+  RDRT_BOOLEAN_ZERO                   CHAR(8)              Y     
+  RDRT_BOOLEAN_ONE                    CHAR(8)              Y     
+  RDRT_PERMANENT                      NUMBER               N     
+  RDRT_ORDER                          NUMBER               N     
+  RDRT_RECORDING_MODE                 NUMBER               N     
+  RDRT_HISTORY                        NUMBER               N     
+  RDRT_KEY_TABLE                      NUMBER               N     
+  RDRT_SITE                           NUMBER               N     
+  RDRT_RECOVERED                      NUMBER               N     
+  RDRT_SYNCRONIZE_FLAG_ON             NUMBER               N     
+  RDRT_AUDIT_LOG                      NUMBER               N     
+  RDRT_BOOLEAN_TRANSLATE              NUMBER               N     
+  RDRT_ENABLE_ON_STARTUP              NUMBER               N     
+  RDRT_LOG_SOURCE_CALLS               NUMBER               N     
+  RDRT_LOG_SINK_CALLS                 NUMBER               N     
+  RDRT_RECORDER_ID                    NUMBER               N     
+  RDRT_SUMMARY_TYPE                   NUMBER               N     
+  RDRT_ALARM                          NUMBER               N     
+  RDRT_LOCK                           NUMBER               N     
+  RDRT_REENABLE_RETRIES               NUMBER               N     
+  RDRT_RDRT_ID                        NUMBER               Y     
+  RDRT_USE_UTC                        NUMBER               N     
+  RDRT_CUS_SUMMARY                    NUMBER               N     
+  RDRT_PCT_CHG                        NUMBER               N     
+  RDRT_NUM_REQ_SAMPLES                NUMBER               N     
+  RDRT_USE_VTAB                       NUMBER               N     
+  RDRT_DELAY_MINS                     NUMBER               N     
+  RDRT_DATA_SOURCE                    NUMBER               N     
+  RDRT_TIMESTAMP_SOURCE               NUMBER               N     
+  RDRT_EXECUTION_RESULTS              NUMBER               N     
+  RDRT_FILE_DIRECTORY                 VARCHAR2(256)        Y     
+  RDRT_FILE_FILESPEC                  VARCHAR2(256)        Y     
+  RDRT_FILE_SKIPROWS                  VARCHAR2(256)        Y     
+  RDRT_FILE_PP_DIRECTORY              VARCHAR2(256)        Y     
+  RDRT_FILE_SUCCESS_EXT               VARCHAR2(256)        Y     
+  RDRT_FILE_FAIL_EXT                  VARCHAR2(256)        Y     
+  RDRT_FILE_OPTIONS                   VARCHAR2(1024)       Y     
+  RDRT_RECOVERY_MODE                  VARCHAR2(2)          Y     
+  RDRT_AREA                           VARCHAR2(4)          Y     
+  RDRT_ID                             NUMBER               Y     
+
+  TABLE: RDR_TABLE_ORIG  (50 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRT_DEFINITION_NAME                VARCHAR2(25)         N     
+  RDRT_HAB_APPLICATION                VARCHAR2(8)          N     
+  RDRT_HAB_RECORD                     VARCHAR2(8)          N     
+  RDRT_HAB_DATABASE                   VARCHAR2(16)         N     
+  RDRT_HAB_KEY                        VARCHAR2(255)        N     
+  RDRT_COMMENT                        VARCHAR2(256)        Y     
+  RDRT_OPTIONS                        VARCHAR2(80)         Y     
+  RDRT_HAB_FAMILY                     VARCHAR2(8)          Y     
+  RDRT_RECORD_SEL_FLD                 VARCHAR2(16)         Y     
+  RDRT_TRIGGER_FLD                    VARCHAR2(9)          Y     
+  RDRT_BOOLEAN_ZERO                   CHAR(8)              Y     
+  RDRT_BOOLEAN_ONE                    CHAR(8)              Y     
+  RDRT_PERMANENT                      NUMBER               N     
+  RDRT_ORDER                          NUMBER               N     
+  RDRT_RECORDING_MODE                 NUMBER               N     
+  RDRT_HISTORY                        NUMBER               N     
+  RDRT_KEY_TABLE                      NUMBER               N     
+  RDRT_SITE                           NUMBER               N     
+  RDRT_RECOVERED                      NUMBER               N     
+  RDRT_SYNCRONIZE_FLAG_ON             NUMBER               N     
+  RDRT_AUDIT_LOG                      NUMBER               N     
+  RDRT_BOOLEAN_TRANSLATE              NUMBER               N     
+  RDRT_ENABLE_ON_STARTUP              NUMBER               N     
+  RDRT_LOG_SOURCE_CALLS               NUMBER               N     
+  RDRT_LOG_SINK_CALLS                 NUMBER               N     
+  RDRT_RECORDER_ID                    NUMBER               N     
+  RDRT_SUMMARY_TYPE                   NUMBER               N     
+  RDRT_ALARM                          NUMBER               N     
+  RDRT_LOCK                           NUMBER               N     
+  RDRT_REENABLE_RETRIES               NUMBER               N     
+  RDRT_RDRT_ID                        NUMBER               Y     
+  RDRT_USE_UTC                        NUMBER               N     
+  RDRT_CUS_SUMMARY                    NUMBER               N     
+  RDRT_PCT_CHG                        NUMBER               N     
+  RDRT_NUM_REQ_SAMPLES                NUMBER               N     
+  RDRT_USE_VTAB                       NUMBER               N     
+  RDRT_DELAY_MINS                     NUMBER               N     
+  RDRT_DATA_SOURCE                    NUMBER               N     
+  RDRT_TIMESTAMP_SOURCE               NUMBER               N     
+  RDRT_EXECUTION_RESULTS              NUMBER               N     
+  RDRT_FILE_DIRECTORY                 VARCHAR2(256)        Y     
+  RDRT_FILE_FILESPEC                  VARCHAR2(256)        Y     
+  RDRT_FILE_SKIPROWS                  VARCHAR2(256)        Y     
+  RDRT_FILE_PP_DIRECTORY              VARCHAR2(256)        Y     
+  RDRT_FILE_SUCCESS_EXT               VARCHAR2(256)        Y     
+  RDRT_FILE_FAIL_EXT                  VARCHAR2(256)        Y     
+  RDRT_FILE_OPTIONS                   VARCHAR2(1024)       Y     
+  RDRT_RECOVERY_MODE                  VARCHAR2(2)          Y     
+  RDRT_AREA                           VARCHAR2(4)          Y     
+  RDRT_ID                             NUMBER               Y     
+
+  TABLE: RDR_TABLE_ORIG2024  (50 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRT_DEFINITION_NAME                VARCHAR2(25)         N     
+  RDRT_HAB_APPLICATION                VARCHAR2(8)          N     
+  RDRT_HAB_RECORD                     VARCHAR2(8)          N     
+  RDRT_HAB_DATABASE                   VARCHAR2(16)         N     
+  RDRT_HAB_KEY                        VARCHAR2(255)        N     
+  RDRT_COMMENT                        VARCHAR2(256)        Y     
+  RDRT_OPTIONS                        VARCHAR2(80)         Y     
+  RDRT_HAB_FAMILY                     VARCHAR2(8)          Y     
+  RDRT_RECORD_SEL_FLD                 VARCHAR2(16)         Y     
+  RDRT_TRIGGER_FLD                    VARCHAR2(9)          Y     
+  RDRT_BOOLEAN_ZERO                   CHAR(8)              Y     
+  RDRT_BOOLEAN_ONE                    CHAR(8)              Y     
+  RDRT_PERMANENT                      NUMBER               N     
+  RDRT_ORDER                          NUMBER               N     
+  RDRT_RECORDING_MODE                 NUMBER               N     
+  RDRT_HISTORY                        NUMBER               N     
+  RDRT_KEY_TABLE                      NUMBER               N     
+  RDRT_SITE                           NUMBER               N     
+  RDRT_RECOVERED                      NUMBER               N     
+  RDRT_SYNCRONIZE_FLAG_ON             NUMBER               N     
+  RDRT_AUDIT_LOG                      NUMBER               N     
+  RDRT_BOOLEAN_TRANSLATE              NUMBER               N     
+  RDRT_ENABLE_ON_STARTUP              NUMBER               N     
+  RDRT_LOG_SOURCE_CALLS               NUMBER               N     
+  RDRT_LOG_SINK_CALLS                 NUMBER               N     
+  RDRT_RECORDER_ID                    NUMBER               N     
+  RDRT_SUMMARY_TYPE                   NUMBER               N     
+  RDRT_ALARM                          NUMBER               N     
+  RDRT_LOCK                           NUMBER               N     
+  RDRT_REENABLE_RETRIES               NUMBER               N     
+  RDRT_RDRT_ID                        NUMBER               Y     
+  RDRT_USE_UTC                        NUMBER               N     
+  RDRT_CUS_SUMMARY                    NUMBER               N     
+  RDRT_PCT_CHG                        NUMBER               N     
+  RDRT_NUM_REQ_SAMPLES                NUMBER               N     
+  RDRT_USE_VTAB                       NUMBER               N     
+  RDRT_DELAY_MINS                     NUMBER               N     
+  RDRT_DATA_SOURCE                    NUMBER               N     
+  RDRT_TIMESTAMP_SOURCE               NUMBER               N     
+  RDRT_EXECUTION_RESULTS              NUMBER               N     
+  RDRT_FILE_DIRECTORY                 VARCHAR2(256)        Y     
+  RDRT_FILE_FILESPEC                  VARCHAR2(256)        Y     
+  RDRT_FILE_SKIPROWS                  VARCHAR2(256)        Y     
+  RDRT_FILE_PP_DIRECTORY              VARCHAR2(256)        Y     
+  RDRT_FILE_SUCCESS_EXT               VARCHAR2(256)        Y     
+  RDRT_FILE_FAIL_EXT                  VARCHAR2(256)        Y     
+  RDRT_FILE_OPTIONS                   VARCHAR2(1024)       Y     
+  RDRT_RECOVERY_MODE                  VARCHAR2(2)          Y     
+  RDRT_AREA                           VARCHAR2(4)          Y     
+  RDRT_ID                             NUMBER               Y     
+
+  TABLE: RDR_TABLE_copy  (50 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRT_DEFINITION_NAME                VARCHAR2(25)         N     
+  RDRT_HAB_APPLICATION                VARCHAR2(8)          N     'na'
+  RDRT_HAB_RECORD                     VARCHAR2(8)          N     'na'
+  RDRT_HAB_DATABASE                   VARCHAR2(16)         N     
+  RDRT_HAB_KEY                        VARCHAR2(255)        N     '*'
+  RDRT_COMMENT                        VARCHAR2(256)        Y     
+  RDRT_OPTIONS                        VARCHAR2(80)         Y     
+  RDRT_HAB_FAMILY                     VARCHAR2(8)          Y     
+  RDRT_RECORD_SEL_FLD                 VARCHAR2(16)         Y     
+  RDRT_TRIGGER_FLD                    VARCHAR2(9)          Y     
+  RDRT_BOOLEAN_ZERO                   CHAR(8)              Y     
+  RDRT_BOOLEAN_ONE                    CHAR(8)              Y     
+  RDRT_PERMANENT                      NUMBER               N     0
+  RDRT_ORDER                          NUMBER               N     0
+  RDRT_RECORDING_MODE                 NUMBER               N     0
+  RDRT_HISTORY                        NUMBER               N     0
+  RDRT_KEY_TABLE                      NUMBER               N     0
+  RDRT_SITE                           NUMBER               N     1
+  RDRT_RECOVERED                      NUMBER               N     1
+  RDRT_SYNCRONIZE_FLAG_ON             NUMBER               N     0
+  RDRT_AUDIT_LOG                      NUMBER               N     1
+  RDRT_BOOLEAN_TRANSLATE              NUMBER               N     0
+  RDRT_ENABLE_ON_STARTUP              NUMBER               N     0
+  RDRT_LOG_SOURCE_CALLS               NUMBER               N     0
+  RDRT_LOG_SINK_CALLS                 NUMBER               N     0
+  RDRT_RECORDER_ID                    NUMBER               N     1
+  RDRT_SUMMARY_TYPE                   NUMBER               N     0
+  RDRT_ALARM                          NUMBER               N     0
+  RDRT_LOCK                           NUMBER               N     0
+  RDRT_REENABLE_RETRIES               NUMBER               N     0
+  RDRT_RDRT_ID                        NUMBER               Y     
+  RDRT_USE_UTC                        NUMBER               N     0
+  RDRT_CUS_SUMMARY                    NUMBER               N     0
+  RDRT_PCT_CHG                        NUMBER               N     10
+  RDRT_NUM_REQ_SAMPLES                NUMBER               N     50
+  RDRT_USE_VTAB                       NUMBER               N     0
+  RDRT_DELAY_MINS                     NUMBER               N     0
+  RDRT_DATA_SOURCE                    NUMBER               N     0
+  RDRT_TIMESTAMP_SOURCE               NUMBER               N     0
+  RDRT_EXECUTION_RESULTS              NUMBER               N     0
+  RDRT_FILE_DIRECTORY                 VARCHAR2(256)        Y     
+  RDRT_FILE_FILESPEC                  VARCHAR2(256)        Y     
+  RDRT_FILE_SKIPROWS                  VARCHAR2(256)        Y     
+  RDRT_FILE_PP_DIRECTORY              VARCHAR2(256)        Y     
+  RDRT_FILE_SUCCESS_EXT               VARCHAR2(256)        Y     
+  RDRT_FILE_FAIL_EXT                  VARCHAR2(256)        Y     
+  RDRT_FILE_OPTIONS                   VARCHAR2(1024)       Y     
+  RDRT_RECOVERY_MODE                  VARCHAR2(2)          Y     
+  RDRT_AREA                           VARCHAR2(4)          Y     
+  RDRT_ID                             NUMBER               N     0
+
+  TABLE: RDR_TIMEZONE  (10 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  NAME                                VARCHAR2(32)         Y     
+  STANDARD_ABBR                       VARCHAR2(8)          N     
+  DST_ABBR                            VARCHAR2(8)          Y     
+  STD_CHAR                            VARCHAR2(1)          Y     's'
+  DST_CHAR                            VARCHAR2(1)          Y     'd'
+  REPEAT_CHAR                         VARCHAR2(1)          Y     'x'
+  DST_RULE_NAME                       VARCHAR2(32)         Y     
+  GMT_OFFSET_MINUTES                  NUMBER               Y     0
+  USES_DST                            NUMBER               Y     1
+  ID                                  NUMBER               N     0
+
+  TABLE: RDR_TRANSFER  (39 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRX_RDRX_ID                        NUMBER               Y     
+  RDRX_SRC_DBTYPE                     NUMBER               N     0
+  RDRX_DES_DBTYPE                     NUMBER               N     0
+  RDRX_VISIBLE                        NUMBER               N     0
+  RDRX_RDRT_ID                        NUMBER               N     1
+  RDRX_DES_DB                         NUMBER               N     1
+  RDRX_RETENTION                      NUMBER               N     1
+  RDRX_RETENTION_UNITS                NUMBER               N     1
+  RDRX_PURGE_FREQ                     NUMBER               N     1
+  RDRX_PURGE_FREQ_UNITS               NUMBER               N     1
+  RDRX_TRANSFER_FREQ                  NUMBER               N     1
+  RDRX_TRANSFER_FREQ_UNITS            NUMBER               N     1
+  RDRX_REQUESTED_STATE                NUMBER               N     0
+  RDRX_CURRENT_STATE                  NUMBER               N     0
+  RDRX_PURGE                          NUMBER               N     0
+  RDRX_PART_ENABLED                   NUMBER               N     0
+  RDRX_PART_FREQ                      NUMBER               N     1
+  RDRX_PART_FREQ_UNITS                NUMBER               N     4
+  RDRX_SINTERVAL                      NUMBER               N     1
+  RDRX_SINTERVAL_UNITS                NUMBER               N     3
+  RDRX_DEBUG                          NUMBER               N     0
+  RDRX_VALIDATION_PENDING             NUMBER               N     0
+  RDRX_VALID                          NUMBER               N     1
+  RDRX_ALIGN_SAMPLE_TIME              NUMBER               N     0
+  RDRX_TRUNCATE                       NUMBER               N     0
+  RDRX_HCAPI_SEQUENCE                 NUMBER               N     0
+  RDRX_SRC_DB_CONNECT_ID              VARCHAR2(30)         Y     
+  RDRX_DES_DB_CONNECT_ID              VARCHAR2(30)         Y     
+  RDRX_DES_TABLE                      VARCHAR2(25)         Y     
+  RDRX_TABLESPACE                     VARCHAR2(25)         Y     
+  RDRX_ID                             NUMBER               N     0
+  RDRX_OLDEST_TIME                    DATE                 Y     
+  RDRX_LATEST_TIME                    DATE                 Y     
+  RDRX_PURGE_START_TIME               DATE                 Y     
+  RDRX_TRANSFER_START_TIME            DATE                 Y     
+  RDRX_LAST_TRANSFER_TIME             DATE                 Y     
+  RDRX_LAST_PURGE_TIME                DATE                 Y     
+  RDRX_START_TIME                     DATE                 Y     
+  RDRX_END_TIME                       DATE                 Y     
+
+  TABLE: RDR_USER  (8 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRU_ID                             NUMBER               N     
+  RDRU_USERNAME                       VARCHAR2(45)         N     
+  RDRU_ADMIN                          NUMBER               N     2
+  RDRU_ANALYST                        NUMBER               N     2
+  RDRU_DATA_ANAL                      NUMBER               N     2
+  RDRU_EDCC                           NUMBER               N     2
+  RDRU_REPORTS                        NUMBER               N     2
+  RDRU_SPLITMODE                      NUMBER               N     2
+
+  TABLE: RDR_USER_LOCATIONS  (3 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  SERVER_IP_ADDRESS                   VARCHAR2(15)         N     
+  CLIENT_IP_ADDRESS                   VARCHAR2(15)         Y     
+  USER_NAME                           VARCHAR2(45)         N     
+
+  TABLE: SYS_TEMP_FBT  (5 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  SCHEMA                              VARCHAR2(32)         Y     
+  OBJECT_NAME                         VARCHAR2(32)         Y     
+  OBJECT#                             NUMBER               Y     
+  RID                                 UROWID               Y     
+  ACTION                              CHAR(1)              Y     
+
+────────────────────────────────────────────────────────────────────────
+  SCHEMA: WEBREP
+────────────────────────────────────────────────────────────────────────
+
+  TABLE: RDR_TABLE  (50 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRT_DEFINITION_NAME                VARCHAR2(25)         N     
+  RDRT_HAB_APPLICATION                VARCHAR2(8)          N     
+  RDRT_HAB_RECORD                     VARCHAR2(8)          N     
+  RDRT_HAB_DATABASE                   VARCHAR2(16)         N     
+  RDRT_HAB_KEY                        VARCHAR2(255)        N     
+  RDRT_COMMENT                        VARCHAR2(256)        Y     
+  RDRT_OPTIONS                        VARCHAR2(80)         Y     
+  RDRT_HAB_FAMILY                     VARCHAR2(8)          Y     
+  RDRT_RECORD_SEL_FLD                 VARCHAR2(16)         Y     
+  RDRT_TRIGGER_FLD                    VARCHAR2(9)          Y     
+  RDRT_BOOLEAN_ZERO                   CHAR(8)              Y     
+  RDRT_BOOLEAN_ONE                    CHAR(8)              Y     
+  RDRT_PERMANENT                      NUMBER               N     
+  RDRT_ORDER                          NUMBER               N     
+  RDRT_RECORDING_MODE                 NUMBER               N     
+  RDRT_HISTORY                        NUMBER               N     
+  RDRT_KEY_TABLE                      NUMBER               N     
+  RDRT_SITE                           NUMBER               N     
+  RDRT_RECOVERED                      NUMBER               N     
+  RDRT_SYNCRONIZE_FLAG_ON             NUMBER               N     
+  RDRT_AUDIT_LOG                      NUMBER               N     
+  RDRT_BOOLEAN_TRANSLATE              NUMBER               N     
+  RDRT_ENABLE_ON_STARTUP              NUMBER               N     
+  RDRT_LOG_SOURCE_CALLS               NUMBER               N     
+  RDRT_LOG_SINK_CALLS                 NUMBER               N     
+  RDRT_RECORDER_ID                    NUMBER               N     
+  RDRT_SUMMARY_TYPE                   NUMBER               N     
+  RDRT_ALARM                          NUMBER               N     
+  RDRT_LOCK                           NUMBER               N     
+  RDRT_REENABLE_RETRIES               NUMBER               N     
+  RDRT_RDRT_ID                        NUMBER               Y     
+  RDRT_USE_UTC                        NUMBER               N     
+  RDRT_CUS_SUMMARY                    NUMBER               N     
+  RDRT_PCT_CHG                        NUMBER               N     
+  RDRT_NUM_REQ_SAMPLES                NUMBER               N     
+  RDRT_USE_VTAB                       NUMBER               N     
+  RDRT_DELAY_MINS                     NUMBER               N     
+  RDRT_DATA_SOURCE                    NUMBER               N     
+  RDRT_TIMESTAMP_SOURCE               NUMBER               N     
+  RDRT_EXECUTION_RESULTS              NUMBER               N     
+  RDRT_FILE_DIRECTORY                 VARCHAR2(256)        Y     
+  RDRT_FILE_FILESPEC                  VARCHAR2(256)        Y     
+  RDRT_FILE_SKIPROWS                  VARCHAR2(256)        Y     
+  RDRT_FILE_PP_DIRECTORY              VARCHAR2(256)        Y     
+  RDRT_FILE_SUCCESS_EXT               VARCHAR2(256)        Y     
+  RDRT_FILE_FAIL_EXT                  VARCHAR2(256)        Y     
+  RDRT_FILE_OPTIONS                   VARCHAR2(1024)       Y     
+  RDRT_RECOVERY_MODE                  VARCHAR2(2)          Y     
+  RDRT_AREA                           VARCHAR2(4)          Y     
+  RDRT_ID                             NUMBER               Y     
+
+  TABLE: RDR_TABLE_ETA_MASTER  (50 columns)
+  Column                              Type                 Null  Default
+  ----------------------------------- -------------------- ----- -------
+  RDRT_DEFINITION_NAME                VARCHAR2(25)         N     
+  RDRT_HAB_APPLICATION                VARCHAR2(8)          N     
+  RDRT_HAB_RECORD                     VARCHAR2(8)          N     
+  RDRT_HAB_DATABASE                   VARCHAR2(16)         N     
+  RDRT_HAB_KEY                        VARCHAR2(255)        N     
+  RDRT_COMMENT                        VARCHAR2(256)        Y     
+  RDRT_OPTIONS                        VARCHAR2(80)         Y     
+  RDRT_HAB_FAMILY                     VARCHAR2(8)          Y     
+  RDRT_RECORD_SEL_FLD                 VARCHAR2(16)         Y     
+  RDRT_TRIGGER_FLD                    VARCHAR2(9)          Y     
+  RDRT_BOOLEAN_ZERO                   CHAR(8)              Y     
+  RDRT_BOOLEAN_ONE                    CHAR(8)              Y     
+  RDRT_PERMANENT                      NUMBER               N     
+  RDRT_ORDER                          NUMBER               N     
+  RDRT_RECORDING_MODE                 NUMBER               N     
+  RDRT_HISTORY                        NUMBER               N     
+  RDRT_KEY_TABLE                      NUMBER               N     
+  RDRT_SITE                           NUMBER               N     
+  RDRT_RECOVERED                      NUMBER               N     
+  RDRT_SYNCRONIZE_FLAG_ON             NUMBER               N     
+  RDRT_AUDIT_LOG                      NUMBER               N     
+  RDRT_BOOLEAN_TRANSLATE              NUMBER               N     
+  RDRT_ENABLE_ON_STARTUP              NUMBER               N     
+  RDRT_LOG_SOURCE_CALLS               NUMBER               N     
+  RDRT_LOG_SINK_CALLS                 NUMBER               N     
+  RDRT_RECORDER_ID                    NUMBER               N     
+  RDRT_SUMMARY_TYPE                   NUMBER               N     
+  RDRT_ALARM                          NUMBER               N     
+  RDRT_LOCK                           NUMBER               N     
+  RDRT_REENABLE_RETRIES               NUMBER               N     
+  RDRT_RDRT_ID                        NUMBER               Y     
+  RDRT_USE_UTC                        NUMBER               N     
+  RDRT_CUS_SUMMARY                    NUMBER               N     
+  RDRT_PCT_CHG                        NUMBER               N     
+  RDRT_NUM_REQ_SAMPLES                NUMBER               N     
+  RDRT_USE_VTAB                       NUMBER               N     
+  RDRT_DELAY_MINS                     NUMBER               N     
+  RDRT_DATA_SOURCE                    NUMBER               N     
+  RDRT_TIMESTAMP_SOURCE               NUMBER               N     
+  RDRT_EXECUTION_RESULTS              NUMBER               N     
+  RDRT_FILE_DIRECTORY                 VARCHAR2(256)        Y     
+  RDRT_FILE_FILESPEC                  VARCHAR2(256)        Y     
+  RDRT_FILE_SKIPROWS                  VARCHAR2(256)        Y     
+  RDRT_FILE_PP_DIRECTORY              VARCHAR2(256)        Y     
+  RDRT_FILE_SUCCESS_EXT               VARCHAR2(256)        Y     
+  RDRT_FILE_FAIL_EXT                  VARCHAR2(256)        Y     
+  RDRT_FILE_OPTIONS                   VARCHAR2(1024)       Y     
+  RDRT_RECOVERY_MODE                  VARCHAR2(2)          Y     
+  RDRT_AREA                           VARCHAR2(4)          Y     
+  RDRT_ID                             NUMBER               Y     
+
+========================================================================

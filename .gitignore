@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+*.env
+
+# Oracle Instant Client (large binaries — deploy separately)
+instantclient_*/
+
+# Offline packages (large binaries — deploy separately)
+offline_packages/
+
+# Logs
+logs/
+*.log
+*.log.gz
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# IIS
+*.pyc

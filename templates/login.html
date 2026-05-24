@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e-terraarchive Login</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="d-flex justify-content-center align-items-center" style="min-height:100vh">
+  <div class="card shadow" style="width:360px">
+    <div class="card-header bg-primary text-white text-center py-3">
+      <h5 class="mb-0">e-terraarchive</h5>
+      <small>Data Analysis Login</small>
+    </div>
+    <div class="card-body">
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          {% for msg in messages %}
+            <div class="alert alert-danger py-1 small">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" action="{{ url_for('auth.login') }}">
+        <div class="mb-3">
+          <label class="form-label fw-bold small">Username</label>
+          <input type="text" name="username" class="form-control form-control-sm"
+                 autofocus required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold small">Password</label>
+          <input type="password" name="password" class="form-control form-control-sm" required>
+        </div>
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary btn-sm">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL Admin — e-terraarchive</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+  <style>
+    :root {
+      --primary:  #00f7ff;
+      --secondary:#0066ff;
+      --success:  #00ff88;
+      --failure:  #ff2a6d;
+      --warning:  #ffcc00;
+      --bg:       #0c1021;
+      --card-bg:  rgba(15,22,52,0.85);
+      --border:   rgba(0,247,255,0.25);
+      --text:     #e0f4ff;
+    }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(0,103,255,.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0,247,255,.08) 0%, transparent 50%);
+      color: var(--text);
+      font-family: 'Segoe UI', sans-serif;
+      font-size: .875rem;
+      padding-bottom: 60px;
+    }
+    /* ── Header ── */
+    .page-header { text-align:center; padding:22px 0 10px; }
+    .page-title {
+      font-size: 1.8rem; font-weight: 700; letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    /* ── Navbar ── */
+    .top-nav {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      padding: 8px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .top-nav a { color: var(--primary); text-decoration:none; font-weight:600; }
+    .top-nav a:hover { color:#fff; }
+    .badge-rows {
+      background: rgba(0,247,255,.12); border: 1px solid var(--border);
+      color: var(--primary); padding:4px 14px; border-radius:20px; font-size:.8rem;
+    }
+    /* ── Cards ── */
+    .admin-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 20px; overflow: hidden;
+    }
+    .admin-card-header {
+      padding: 12px 18px;
+      background: rgba(0,103,255,.12);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 600; color: var(--primary);
+    }
+    .admin-card-body { padding: 18px; }
+    /* ── Editor ── */
+    #sqlQuery {
+      width: 100%; min-height: 140px; resize: vertical;
+      font-family: 'Courier New', Consolas, monospace; font-size: .85rem;
+      background: rgba(8,14,36,.8); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text);
+      padding: 10px 14px; outline: none;
+    }
+    #sqlQuery:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,247,255,.1); }
+    /* ── Buttons ── */
+    .btn-run {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #0c1021; font-weight: 700; border: none;
+      padding: 8px 22px; border-radius: 6px; cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-run:hover { opacity:.85; }
+    .btn-run:disabled { opacity:.4; cursor:not-allowed; }
+    .btn-outline {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text); padding:8px 16px; border-radius:6px; cursor:pointer;
+      transition: all .2s;
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-export {
+      background: rgba(0,255,136,.12); border: 1px solid rgba(0,255,136,.35);
+      color: var(--success); padding:8px 16px; border-radius:6px; cursor:pointer;
+      transition: all .2s;
+    }
+    .btn-export:hover { background: rgba(0,255,136,.2); }
+    .btn-export:disabled { opacity:.35; cursor:not-allowed; }
+    .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+    .controls .right { margin-left:auto; display:flex; gap:8px; }
+    /* ── Status badge ── */
+    .status { font-size:.78rem; padding:4px 12px; border-radius:12px; }
+    .status-ready   { background:rgba(180,180,180,.15); color:#aaa; }
+    .status-running { background:rgba(255,200,0,.15); color:var(--warning); }
+    .status-ok      { background:rgba(0,255,136,.15); color:var(--success); }
+    .status-error   { background:rgba(255,42,109,.15); color:var(--failure); }
+    /* ── Alerts ── */
+    .alert-box {
+      border-radius:6px; padding:10px 14px; margin-bottom:12px;
+      font-size:.82rem; display:none;
+    }
+    .alert-error   { background:rgba(255,42,109,.12); border:1px solid rgba(255,42,109,.35); color:#ffb3c6; }
+    .alert-success { background:rgba(0,255,136,.1);  border:1px solid rgba(0,255,136,.3);  color:#a0ffcc; }
+    /* ── Results table ── */
+    .results-wrapper { overflow:auto; max-height:520px; border-radius:8px; border:1px solid var(--border); }
+    table.res-table { border-collapse:collapse; min-width:100%; }
+    table.res-table thead tr { background:rgba(0,103,255,.18); position:sticky; top:0; z-index:5; }
+    table.res-table th {
+      color:var(--primary); padding:9px 13px; font-size:.75rem;
+      text-transform:uppercase; letter-spacing:.7px; white-space:nowrap;
+      border-bottom:1px solid var(--border);
+    }
+    table.res-table td {
+      padding:7px 13px; border-bottom:1px solid rgba(0,247,255,.06);
+      font-size:.8rem; max-width:300px; overflow:hidden;
+      text-overflow:ellipsis; white-space:nowrap; vertical-align:middle;
+    }
+    table.res-table td:hover {
+      white-space:normal; word-break:break-all;
+      background:rgba(0,247,255,.08); color:#fff; position:relative; z-index:2;
+    }
+    table.res-table tbody tr:hover td { background:rgba(0,247,255,.07); }
+    .null-val { color:rgba(180,210,255,.35); font-style:italic; }
+    .truncated-row td {
+      text-align:center; color:var(--warning); background:rgba(255,200,0,.07) !important;
+      font-size:.78rem;
+    }
+    /* ── Loader ── */
+    .loader-overlay {
+      position:fixed; inset:0; background:rgba(12,16,33,.88);
+      display:flex; flex-direction:column; align-items:center;
+      justify-content:center; z-index:9999;
+    }
+    .spinner { display:flex; gap:10px; margin-bottom:18px; }
+    .dot {
+      width:14px; height:14px; border-radius:50%;
+      background:var(--primary);
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+    .dot:nth-child(2){ animation-delay:.25s; background:var(--secondary); }
+    .dot:nth-child(3){ animation-delay:.5s; }
+    @keyframes bounce{ 0%,100%{transform:scale(.8);opacity:.6} 50%{transform:scale(1.3);opacity:1} }
+    .loader-text {
+      font-size:1rem; letter-spacing:2px; text-transform:uppercase;
+      background:linear-gradient(90deg,var(--primary),var(--secondary));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      animation:pulse 2s infinite;
+    }
+    @keyframes pulse{ 0%,100%{opacity:.6} 50%{opacity:1} }
+        code { font-family: 'Courier New', monospace; }
+    /* ── Footer ── */
+    .page-footer {
+      position:fixed; bottom:0; left:0; right:0;
+      background:linear-gradient(to top,rgba(10,10,20,.95),transparent);
+      border-top:1px solid var(--border);
+      padding:10px 24px; display:flex; justify-content:space-between;
+      font-size:.78rem; color:rgba(180,220,255,.6);
+    }
+  </style>
+</head>
+<body>
+
+<div class="loader-overlay" id="loader" style="display:none">
+  <div class="spinner">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+  <div class="loader-text">Executing Query</div>
+</div>
+
+<div class="page-header">
+  <div class="page-title"><i class="bi bi-terminal-fill me-2"></i>SQL ADMIN</div>
+  <small style="color:rgba(180,220,255,.6)">Oracle — e-terraarchive</small>
+</div>
+
+<div class="top-nav">
+  <a href="{{ url_for('dataanalysis.default') }}"><i class="bi bi-arrow-left-circle me-1"></i>Back to Dashboard</a>
+  <div style="display:flex;gap:16px;align-items:center">
+    <a href="{{ url_for('admin.db_schema') }}"><i class="bi bi-database me-1"></i>Schema Browser</a>
+    <span class="badge-rows"><span id="rowCount">0</span> rows</span>
+  </div>
+</div>
+
+<div class="container-fluid px-4">
+
+  <!-- Editor card -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <span><i class="bi bi-code-slash me-2"></i>SQL Query Editor</span>
+      <span class="status status-ready" id="status">Ready</span>
+    </div>
+    <div class="admin-card-body">
+      <textarea id="sqlQuery" placeholder="Enter your Oracle SQL query…&#10;&#10;Examples:&#10;  SELECT * FROM RDR_TABLE FETCH FIRST 100 ROWS ONLY&#10;  DESCRIBE RDR_TABLE&#10;  DESCRIBE ETA_OWNER.ANL_2S"></textarea>
+      <div class="controls">
+        <button class="btn-run" id="runBtn"><i class="bi bi-play-fill me-1"></i>Execute</button>
+        <button class="btn-outline" id="clearBtn"><i class="bi bi-x-circle me-1"></i>Clear</button>
+        <button class="btn-outline" id="fmtBtn"><i class="bi bi-layout-text-sidebar me-1"></i>Format</button>
+        <div class="right">
+          <button class="btn-export" id="csvBtn" disabled><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV</button>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:.75rem;color:rgba(180,210,255,.5)">
+        <i class="bi bi-info-circle me-1"></i>
+        SELECT / UPDATE / DESCRIBE allowed &nbsp;·&nbsp; Ctrl+Enter to run &nbsp;·&nbsp;
+        Results capped at 5,000 rows &nbsp;·&nbsp;
+        <code style="color:rgba(0,247,255,.7)">DESCRIBE table</code> or
+        <code style="color:rgba(0,247,255,.7)">DESCRIBE schema.table</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results card -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <span><i class="bi bi-table me-2"></i>Query Results</span>
+      <span id="execTime" style="font-size:.75rem;color:rgba(180,210,255,.5)"></span>
+    </div>
+    <div class="admin-card-body">
+      <div class="alert-box alert-error"   id="errBox"></div>
+      <div class="alert-box alert-success" id="okBox"></div>
+      <div class="results-wrapper" id="resultsWrapper" style="display:none">
+        <table class="res-table" id="resTable">
+          <thead><tr id="resHead"></tr></thead>
+          <tbody id="resBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="page-footer">
+  <span>e-terraarchive · SQL Admin &nbsp;|&nbsp; SELECT · UPDATE · DESCRIBE</span>
+  <span>User: {{ session.username }} @ {{ session.config_name }}</span>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script>
+const EXECUTE_URL = "{{ url_for('admin.db_admin_execute') }}";
+let currentRows = [], currentCols = [];
+
+/* ── Execute ── */
+async function run() {
+  const sql = document.getElementById('sqlQuery').value.trim();
+  if (!sql) { showError('Enter a SQL query first.'); return; }
+
+  setStatus('running');
+  document.getElementById('loader').style.display = 'flex';
+  clearAlerts(); clearResults();
+  const t0 = Date.now();
+
+  try {
+    const r = await fetch(EXECUTE_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({query: sql})
+    });
+    const d = await r.json();
+    const elapsed = ((Date.now() - t0) / 1000).toFixed(2);
+    document.getElementById('execTime').textContent = `${elapsed}s`;
+
+    if (d.success) {
+      if (d.data) {
+        currentRows = d.data; currentCols = d.columns;
+        renderTable(d.data, d.columns, d.truncated);
+        document.getElementById('rowCount').textContent = d.row_count.toLocaleString();
+        document.getElementById('csvBtn').disabled = false;
+        showOk(d.message);
+      } else {
+        document.getElementById('rowCount').textContent = d.row_count.toLocaleString();
+        showOk(d.message);
+      }
+      setStatus('ok');
+    } else {
+      showError(d.error || 'Unknown error');
+      setStatus('error');
+    }
+  } catch(e) {
+    showError('Network error: ' + e.message);
+    setStatus('error');
+  } finally {
+    document.getElementById('loader').style.display = 'none';
+  }
+}
+
+/* ── Render table ── */
+function renderTable(rows, cols, truncated) {
+  const head = document.getElementById('resHead');
+  const body = document.getElementById('resBody');
+  head.innerHTML = cols.map(c => `<th title="${c}">${c}</th>`).join('');
+  body.innerHTML = rows.map(row =>
+    '<tr>' + cols.map(c => {
+      const v = row[c];
+      if (v === null || v === undefined)
+        return `<td class="null-val" title="NULL">NULL</td>`;
+      const s = String(v);
+      return `<td title="${s.replace(/"/g,'&quot;')}">${escHtml(s)}</td>`;
+    }).join('') + '</tr>'
+  ).join('');
+
+  if (truncated) {
+    const tr = document.createElement('tr');
+    tr.className = 'truncated-row';
+    const td = document.createElement('td');
+    td.colSpan = cols.length;
+    td.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i>Results limited to 5,000 rows. Refine your query with WHERE or FETCH FIRST.`;
+    tr.appendChild(td);
+    body.appendChild(tr);
+  }
+
+  document.getElementById('resultsWrapper').style.display = '';
+}
+
+/* ── Export CSV ── */
+function exportCSV() {
+  if (!currentRows.length) return;
+  let csv = currentCols.join(',') + '\n';
+  currentRows.forEach(r => {
+    csv += currentCols.map(c => {
+      const v = r[c] == null ? '' : String(r[c]);
+      return '"' + v.replace(/"/g, '""') + '"';
+    }).join(',') + '\n';
+  });
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(blob),
+    download: 'query_' + new Date().toISOString().slice(0,10) + '.csv'
+  });
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+/* ── Format SQL ── */
+function formatSQL() {
+  const ta = document.getElementById('sqlQuery');
+  const kw = /\b(SELECT|FROM|WHERE|AND|OR|ORDER BY|GROUP BY|HAVING|JOIN|LEFT JOIN|RIGHT JOIN|INNER JOIN|ON|FETCH FIRST|ROWS ONLY|UNION|MINUS|INTERSECT|INSERT|UPDATE|SET|VALUES|CASE|WHEN|THEN|ELSE|END)\b/gi;
+  ta.value = ta.value.replace(kw, '\n$1').replace(/,/g, ',\n    ').trim();
+}
+
+/* ── Helpers ── */
+function setStatus(s) {
+  const el = document.getElementById('status');
+  el.className = 'status';
+  if (s === 'running') { el.classList.add('status-running'); el.textContent = 'Running…'; }
+  else if (s === 'ok')  { el.classList.add('status-ok');     el.textContent = 'Success'; }
+  else if (s === 'error'){ el.classList.add('status-error'); el.textContent = 'Error'; }
+  else                  { el.classList.add('status-ready');  el.textContent = 'Ready'; }
+}
+function showError(msg) {
+  const b = document.getElementById('errBox');
+  b.innerHTML = `<i class="bi bi-exclamation-circle me-1"></i>${escHtml(msg)}`;
+  b.style.display = '';
+}
+function showOk(msg) {
+  const b = document.getElementById('okBox');
+  b.innerHTML = `<i class="bi bi-check-circle me-1"></i>${escHtml(msg)}`;
+  b.style.display = '';
+}
+function clearAlerts() {
+  document.getElementById('errBox').style.display = 'none';
+  document.getElementById('okBox').style.display  = 'none';
+}
+function clearResults() {
+  document.getElementById('resHead').innerHTML = '';
+  document.getElementById('resBody').innerHTML = '';
+  document.getElementById('resultsWrapper').style.display = 'none';
+  document.getElementById('rowCount').textContent = '0';
+  document.getElementById('csvBtn').disabled = true;
+  currentRows = []; currentCols = [];
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ── Events ── */
+document.getElementById('runBtn').addEventListener('click', run);
+document.getElementById('clearBtn').addEventListener('click', () => {
+  document.getElementById('sqlQuery').value = '';
+  clearResults(); clearAlerts(); setStatus('ready');
+});
+document.getElementById('fmtBtn').addEventListener('click', formatSQL);
+document.getElementById('csvBtn').addEventListener('click', exportCSV);
+document.getElementById('sqlQuery').addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); run(); }
+});
+
+/* ── Default query ── */
+document.getElementById('sqlQuery').value =
+  'SELECT * FROM RDR_TABLE FETCH FIRST 100 ROWS ONLY';
+</script>
+</body>
+</html>

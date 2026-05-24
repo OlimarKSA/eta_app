@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Incident Detail — {{ inc_time }}{% endblock %}
+
+{% block head_extra %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="mb-2 d-flex align-items-center gap-2">
+  <h6 class="mb-0">Preliminary Incident Report</h6>
+  <span class="badge bg-secondary">{{ inc_time }}</span>
+  <a href="{{ url_for('dataanalysis.drops') }}" class="btn btn-sm btn-outline-secondary ms-auto">← Back</a>
+</div>
+
+{# ── Snapshot tables (at / after / before) ────────────────────────────── #}
+<div class="d-flex flex-wrap gap-3 mb-3">
+
+  {% macro snapshot_table(title, rows) %}
+  {% if rows %}
+  <table class="eta-table table-bordered" style="width:auto">
+    <thead>
+      <tr><th colspan="5">{{ title }}</th></tr>
+      <tr><th> </th><th>EOA</th><th>COA</th><th>WOA</th><th>SOA</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td><strong>{{ row.dname }}</strong></td>
+        <td class="text-end">{{ row.eoa_val }}</td>
+        <td class="text-end">{{ row.coa_val }}</td>
+        <td class="text-end">{{ row.woa_val }}</td>
+        <td class="text-end">{{ row.soa_val }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% endmacro %}
+
+  {{ snapshot_table('Values at incident time: ' ~ inc_time, at_time) }}
+  {{ snapshot_table('Values 1 min after incident', after_1m) }}
+  {{ snapshot_table('Values 1 min before incident', before_1m) }}
+
+  {# Interchange / Generation snapshot #}
+  {% if inter_after %}
+  <table class="eta-table table-bordered" style="width:auto">
+    <thead>
+      <tr><th colspan="5">Generation (after)</th></tr>
+      <tr><th>GCCIA</th><th>EOAGEN</th><th>COAGEN</th><th>WOAGEN</th><th>SOAGEN</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        {% for i in range(5) %}
+          <td class="text-end">{{ inter_after[i].value if inter_after|length > i else '' }}</td>
+        {% endfor %}
+      </tr>
+    </tbody>
+  </table>
+  <table class="eta-table table-bordered" style="width:auto">
+    <thead>
+      <tr><th colspan="4">Interchange (after)</th></tr>
+      <tr><th>EOA-COA</th><th>COA-WOA</th><th>WOA-SOA</th><th>Frequency</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        {% for i in range(5, 9) %}
+          <td class="text-end">{{ inter_after[i].value if inter_after|length > i else '' }}</td>
+        {% endfor %}
+      </tr>
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<hr>
+
+{# ── Charts ────────────────────────────────────────────────────────────── #}
+<div class="row g-3">
+  <div class="col-xl-6"><canvas id="chartFreq"></canvas></div>
+  <div class="col-xl-6"><canvas id="chartInter"></canvas></div>
+  <div class="col-xl-6"><canvas id="chartDemand"></canvas></div>
+  <div class="col-xl-6"><canvas id="chartGen"></canvas></div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const INC_TIME = {{ inc_time | tojson }};
+
+// Helper: extract arrays from Python-passed list-of-dicts
+function labels(data)  { return data.map(r => r.ts); }
+function values(data)  { return data.map(r => r.value); }
+function flat(n, data) { return data.map(() => n); }
+
+// ── Frequency ──────────────────────────────────────────────────────────
+const freqData = {{ freq_data | tojson }};
+if (freqData.length) {
+  new Chart(document.getElementById('chartFreq'), {
+    type: 'line',
+    data: {
+      labels: labels(freqData),
+      datasets: [
+        { label: '60.05 Hz', data: flat(60.05, freqData), borderColor:'orange',  borderWidth:.5, pointRadius:0, fill:false },
+        { label: '59.95 Hz', data: flat(59.95, freqData), borderColor:'orange',  borderWidth:.5, pointRadius:0, fill:false },
+        { label: 'KSA Freq', data: values(freqData),      borderColor:'#28a745', borderWidth:1,  pointRadius:1, fill:false },
+      ]
+    },
+    options: { responsive:true, plugins:{ title:{ display:true, text:'Frequency ± 3 min at: '+INC_TIME }},
+               scales:{ x:{ ticks:{ maxTicksLimit:12, font:{size:8} }}, y:{ ticks:{ font:{size:8} }}}}
+  });
+}
+
+// ── Interchange ────────────────────────────────────────────────────────
+const interSOA = {{ inter_soa | tojson }};
+const interCOA = {{ inter_coa | tojson }};
+const interEOA = {{ inter_eoa | tojson }};
+const interGCC = {{ inter_gcc | tojson }};
+const interBase = interSOA.length ? interSOA : (interCOA.length ? interCOA : interEOA);
+if (interBase.length) {
+  new Chart(document.getElementById('chartInter'), {
+    type: 'line',
+    data: {
+      labels: labels(interBase),
+      datasets: [
+        { label:'SOA-WOA', data:values(interSOA), borderColor:'#ffc107', borderWidth:1, pointRadius:1, fill:false },
+        { label:'COA-WOA', data:values(interCOA), borderColor:'#007bff', borderWidth:1, pointRadius:1, fill:false },
+        { label:'EOA-COA', data:values(interEOA), borderColor:'#dc3545', borderWidth:1, pointRadius:1, fill:false },
+        { label:'GCC',     data:values(interGCC), borderColor:'#6c757d', borderWidth:1, pointRadius:1, fill:false },
+      ]
+    },
+    options:{ responsive:true, plugins:{ title:{ display:true, text:'Interchanges ± 3 min at: '+INC_TIME }},
+              scales:{ x:{ ticks:{ maxTicksLimit:12, font:{size:8} }}, y:{ ticks:{ font:{size:8} }}}}
+  });
+}
+
+// ── Demand ────────────────────────────────────────────────────────────
+const demandD = {{ demand_d | tojson }};
+const demandO = {{ demand_o | tojson }};
+const demBase = demandD.length ? demandD : demandO;
+if (demBase.length) {
+  new Chart(document.getElementById('chartDemand'), {
+    type: 'line',
+    data: {
+      labels: labels(demBase),
+      datasets: [
+        { label:'DEMAND', data:values(demandD), borderColor:'#ffc107', borderWidth:1, pointRadius:1, fill:false },
+        { label:'ONLINE', data:values(demandO), borderColor:'#007bff', borderWidth:1, pointRadius:1, fill:false },
+      ]
+    },
+    options:{ responsive:true, plugins:{ title:{ display:true, text:'Demand ± 3 min at: '+INC_TIME }},
+              scales:{ x:{ ticks:{ maxTicksLimit:12, font:{size:8} }}, y:{ ticks:{ font:{size:8} }}}}
+  });
+}
+
+// ── Generation ────────────────────────────────────────────────────────
+const genWOA = {{ gen_woa | tojson }};
+const genSOA = {{ gen_soa | tojson }};
+const genCOA = {{ gen_coa | tojson }};
+const genEOA = {{ gen_eoa | tojson }};
+const genBase = genWOA.length ? genWOA : (genSOA.length ? genSOA : genCOA);
+if (genBase.length) {
+  new Chart(document.getElementById('chartGen'), {
+    type: 'line',
+    data: {
+      labels: labels(genBase),
+      datasets: [
+        { label:'WOAGEN', data:values(genWOA), borderColor:'#ffc107', borderWidth:1, pointRadius:1, fill:false },
+        { label:'SOAGEN', data:values(genSOA), borderColor:'#007bff', borderWidth:1, pointRadius:1, fill:false },
+        { label:'COAGEN', data:values(genCOA), borderColor:'#dc3545', borderWidth:1, pointRadius:1, fill:false },
+        { label:'EOAGEN', data:values(genEOA), borderColor:'#fd7e14', borderWidth:1, pointRadius:1, fill:false },
+      ]
+    },
+    options:{ responsive:true, plugins:{ title:{ display:true, text:'Generation ± 3 min at: '+INC_TIME }},
+              scales:{ x:{ ticks:{ maxTicksLimit:12, font:{size:8} }}, y:{ ticks:{ font:{size:8} }}}}
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — e-terraarchive{% endblock %}
+
+{% block head_extra %}
+<style>
+  body {
+    background-color: var(--d-bg);
+    background-image:
+      radial-gradient(ellipse at 10% 10%, rgba(14,165,233,.08) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 90%, rgba(14,165,233,.06) 0%, transparent 55%);
+    color: var(--d-text);
+  }
+
+  .dash-page {
+    margin: -16px -12px 0;
+    color: var(--d-text);
+    font-family: 'Segoe UI', sans-serif;
+    font-size: .875rem;
+  }
+
+  /* ═══ TITLE BAND ═══ */
+  .dash-title-band {
+    padding: 16px 32px 14px;
+    border-bottom: 1px solid var(--d-border);
+    background: linear-gradient(180deg, rgba(0,0,0,.06) 0%, transparent 100%);
+    position: relative; overflow: hidden;
+  }
+  [data-theme="dark"] .dash-title-band::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(0,247,255,.03) 50%, transparent 100%);
+    animation: sweep 6s linear infinite;
+  }
+  @keyframes sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+  .dash-title {
+    font-size: clamp(1.1rem, 2.5vw, 1.7rem);
+    font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--d-primary) 0%, var(--accent2) 40%, var(--d-secondary) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    position: relative;
+  }
+
+  /* ═══ STATS BAR ═══ */
+  .stats-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 32px;
+    border-bottom: 1px solid var(--d-border);
+    background: rgba(0,0,0,.04);
+    align-items: center;
+  }
+  .stat-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--d-card);
+    border: 1px solid var(--d-border);
+    border-radius: 8px; padding: 7px 16px;
+    font-size: .8rem; color: var(--d-text);
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .stat-chip .label { color: var(--text-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .7px; }
+  .stat-chip .value { font-weight: 700; color: var(--d-primary); font-size: .95rem; }
+  .stat-divider { width: 1px; height: 30px; background: var(--d-border); }
+
+  .live-badge {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--d-card);
+    border: 1px solid rgba(0,200,100,.3);
+    border-radius: 8px; padding: 7px 14px;
+    font-size: .78rem; font-weight: 700; color: var(--d-success);
+    letter-spacing: 1px; text-transform: uppercase; margin-left: auto;
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--d-success); box-shadow: 0 0 8px var(--d-success);
+    animation: livePulse 1.5s ease-in-out infinite;
+  }
+  .live-badge.error-badge { border-color: rgba(220,38,38,.3); color: var(--d-failure); }
+  .live-badge.error-badge .live-dot { background: var(--d-failure); box-shadow: 0 0 8px var(--d-failure); }
+  @keyframes livePulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.5; transform:scale(.8); } }
+
+  /* ═══ TABLE AREA ═══ */
+  .table-area { padding: 20px 32px 80px; overflow: auto; }
+  .table-card {
+    background: var(--d-card);
+    border: 1px solid var(--d-border);
+    border-radius: 12px; overflow: hidden; position: relative;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  }
+  .table-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--top-line);
+  }
+  .table-wrapper { overflow-x: auto; }
+
+  table.data-table { border-collapse: collapse; width: 100%; min-width: 860px; }
+  table.data-table thead tr {
+    background: var(--th-bg);
+  }
+  table.data-table th {
+    color: var(--th-color); padding: 13px 16px;
+    font-size: .72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; white-space: nowrap;
+    border-bottom: 1px solid var(--d-border);
+    position: sticky; top: 0; z-index: 4;
+    background: var(--th-bg);
+  }
+  table.data-table th i { margin-right: 5px; opacity: .7; }
+  table.data-table tbody tr { border-bottom: 1px solid var(--td-border); transition: background .15s; }
+  table.data-table tbody tr:hover { background: var(--td-hover); }
+  table.data-table td { padding: 11px 16px; font-size: .82rem; color: var(--d-text); vertical-align: middle; white-space: nowrap; }
+
+  .td-name  { color: var(--d-primary); font-weight: 700; font-size: .85rem; }
+  .td-desc  { color: var(--text-muted); font-style: italic; }
+  .td-time  { font-family: 'Courier New', monospace; font-size: .78rem; color: var(--accent2); }
+  .td-time-late {
+    font-family: 'Courier New', monospace; font-size: .78rem;
+    color: var(--d-failure) !important; font-weight: 700;
+    animation: blink 1s step-start infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .td-loc   { text-align: center; font-weight: 700; color: var(--d-warning); letter-spacing: .5px; }
+  .td-table { font-family: 'Courier New', monospace; color: var(--d-success); font-weight: 600; font-size: .8rem; }
+  .td-db    { font-size: .76rem; color: var(--text-muted); font-weight: 600; letter-spacing: .3px; }
+
+  .badge-enabled {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(0,200,100,.1); border: 1px solid rgba(0,200,100,.3);
+    color: var(--d-success); border-radius: 5px; padding: 3px 10px;
+    font-size: .72rem; font-weight: 700; letter-spacing: .5px;
+  }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+  .empty-state i { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+
+  /* ═══ FOOTER ═══ */
+  .dash-footer {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--d-card);
+    border-top: 1px solid var(--d-border);
+    padding: 9px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .75rem; color: var(--text-muted);
+    backdrop-filter: blur(6px); z-index: 100;
+  }
+  .footer-clock { font-family: 'Courier New', monospace; color: var(--d-primary); }
+
+  /* ═══ LOADING OVERLAY ═══ */
+  .loader-overlay {
+    position: fixed; inset: 0;
+    background: var(--d-bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; z-index: 9999;
+    opacity: .95;
+  }
+  .futuristic-loader { display: flex; gap: 12px; margin-bottom: 20px; }
+  .futuristic-loader-inner {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 3px solid transparent; border-top-color: var(--d-primary);
+    animation: spin 1.2s linear infinite;
+  }
+  .futuristic-loader-inner:nth-child(2) { border-top-color: var(--d-secondary); animation-delay: .4s; }
+  .futuristic-loader-inner:nth-child(3) { border-top-color: var(--accent2);     animation-delay: .8s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-size: 1rem; letter-spacing: 3px; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--d-primary), var(--d-secondary));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{ opacity:.6 } 50%{ opacity:1 } }
+
+  /* ═══ ERROR TOAST ═══ */
+  .err-toast {
+    position: fixed; top: 70px; right: 16px; z-index: 9000;
+    background: var(--err-bg); border: 1px solid var(--err-border);
+    color: var(--err-color); border-radius: 8px; padding: 10px 18px;
+    font-size: .8rem; max-width: 380px; display: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-page">
+
+  <div class="loader-overlay" id="loader">
+    <div class="futuristic-loader">
+      <div class="futuristic-loader-inner"></div>
+      <div class="futuristic-loader-inner"></div>
+      <div class="futuristic-loader-inner"></div>
+    </div>
+    <div class="loading-text">Connecting to Oracle</div>
+  </div>
+
+  <div class="err-toast" id="errToast"></div>
+
+  <div class="dash-title-band">
+    <div class="dash-title">
+      <i class="bi bi-activity me-2" style="font-size:1.3rem;opacity:.8"></i>Historical Recording Data Monitoring
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-chip">
+      <i class="bi bi-table" style="color:var(--d-primary)"></i>
+      <div>
+        <div class="label">Active Recordings</div>
+        <div class="value" id="statCount">–</div>
+      </div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-chip">
+      <i class="bi bi-clock-history" style="color:var(--d-primary)"></i>
+      <div>
+        <div class="label">Last Updated</div>
+        <div class="value" id="statUpdated" style="font-size:.82rem">–</div>
+      </div>
+    </div>
+    <div class="live-badge" id="liveBadge">
+      <div class="live-dot"></div>LIVE
+    </div>
+  </div>
+
+  <div class="table-area">
+    <div class="table-card">
+      <div class="table-wrapper">
+        <table class="data-table" id="dataTable">
+          <thead>
+            <tr>
+              <th><i class="bi bi-tag"></i>Name</th>
+              <th><i class="bi bi-card-text"></i>Description</th>
+              <th><i class="bi bi-calendar-event"></i>From</th>
+              <th><i class="bi bi-calendar-check"></i>To</th>
+              <th><i class="bi bi-hdd-stack"></i>Data Location</th>
+              <th><i class="bi bi-grid-3x3"></i>Table</th>
+              <th><i class="bi bi-database"></i>Database</th>
+              <th><i class="bi bi-circle-fill"></i>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="8" class="empty-state" style="padding:50px">
+                <i class="bi bi-hourglass-split" style="font-size:1.8rem;display:block;margin-bottom:8px"></i>
+                Loading data…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-footer">
+    <span>e-terraarchive &nbsp;·&nbsp; Historical Recording Data Monitoring</span>
+    <span class="footer-clock" id="footerClock"></span>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const DATA_URL = "{{ url_for('dataanalysis.dashboard_data') }}";
+const INTERVAL = 10 * 1000;
+const UTC3_OFFSET = 3 * 3600 * 1000;
+
+const _DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const _MONTHS = ['January','February','March','April','May','June',
+                 'July','August','September','October','November','December'];
+
+function _pad(n) { return String(n).padStart(2, '0'); }
+
+/* Returns a Date whose UTC fields read as the current UTC+3 wall-clock time */
+function _nowUtc3() { return new Date(Date.now() + UTC3_OFFSET); }
+
+function updateClock() {
+  const d = _nowUtc3();
+  document.getElementById('footerClock').textContent =
+    _DAYS[d.getUTCDay()] + ', ' +
+    _MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear() +
+    '   ' +
+    _pad(d.getUTCHours()) + ':' + _pad(d.getUTCMinutes()) + ':' + _pad(d.getUTCSeconds()) +
+    ' UTC+3';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function fmtDate(val) {
+  if (!val) return { text: '—', utcMs: null };
+  const m = String(val).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/);
+  if (!m) return { text: String(val), utcMs: null };
+  const [, yr, mo, dy, hh, mm, ss] = m;
+  // Oracle stores in UTC. Add 3 hours to display as UTC+3.
+  const utcMs = Date.UTC(+yr, +mo - 1, +dy, +hh, +mm, +ss);
+  const d3    = new Date(utcMs + UTC3_OFFSET);
+  const text  = `${_pad(d3.getUTCMonth()+1)}/${_pad(d3.getUTCDate())}/${d3.getUTCFullYear()} ` +
+                `${_pad(d3.getUTCHours())}:${_pad(d3.getUTCMinutes())}:${_pad(d3.getUTCSeconds())}`;
+  return { text, utcMs };
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderTable(rows) {
+  document.getElementById('statCount').textContent = rows.length;
+  const _u = _nowUtc3();
+  document.getElementById('statUpdated').textContent =
+    _pad(_u.getUTCHours()) + ':' + _pad(_u.getUTCMinutes()) + ':' + _pad(_u.getUTCSeconds()) + ' UTC+3';
+
+  if (!rows.length) {
+    document.getElementById('tableBody').innerHTML = `
+      <tr><td colspan="8">
+        <div class="empty-state"><i class="bi bi-inbox"></i>No active recordings found.</div>
+      </td></tr>`;
+    return;
+  }
+
+  const now = Date.now();
+  document.getElementById('tableBody').innerHTML = rows.map(r => {
+    const from  = fmtDate(r.FROM_TIME ?? r.from_time ?? r.FROM ?? r.from);
+    const to    = fmtDate(r.TO_TIME   ?? r.to_time   ?? r.TO   ?? r.to);
+    const isLate = to.utcMs !== null && (now - to.utcMs) > 10 * 60 * 1000;
+    return `<tr>
+      <td class="td-name">${esc(r.NAME ?? r.name ?? '')}</td>
+      <td class="td-desc">${esc(r.DESCRIPTION ?? r.description ?? '')}</td>
+      <td class="td-time">${from.text}</td>
+      <td class="${isLate ? 'td-time-late' : 'td-time'}">${to.text}</td>
+      <td class="td-loc">${esc(r.DATA_LOCATION ?? r.data_location ?? '')}</td>
+      <td class="td-table">${esc(r.TABLE_NAME ?? r.table_name ?? '')}</td>
+      <td class="td-db">${esc(r.DATABASE_NAME ?? r.database_name ?? '')}</td>
+      <td><span class="badge-enabled"><i class="bi bi-circle-fill" style="font-size:.55rem"></i> ENABLED</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function setLive(ok) {
+  const badge = document.getElementById('liveBadge');
+  badge.className = ok ? 'live-badge' : 'live-badge error-badge';
+  badge.innerHTML = `<div class="live-dot"></div>${ok ? 'LIVE' : 'ERROR'}`;
+}
+
+function showError(msg) {
+  const t = document.getElementById('errToast');
+  t.innerHTML = `<i class="bi bi-exclamation-triangle me-2"></i>${esc(msg)}`;
+  t.style.display = 'block';
+  clearTimeout(t._hide);
+  t._hide = setTimeout(() => { t.style.display = 'none'; }, 6000);
+}
+
+async function fetchData() {
+  try {
+    const r = await fetch(DATA_URL);
+    const d = await r.json();
+    if (d.success) { renderTable(d.data); setLive(true); }
+    else           { setLive(false); showError(d.error || 'Query failed'); }
+  } catch (e) {
+    setLive(false);
+    showError('Network error: ' + e.message);
+  } finally {
+    document.getElementById('loader').style.display = 'none';
+  }
+}
+
+fetchData();
+setInterval(fetchData, INTERVAL);
+</script>
+{% endblock %}

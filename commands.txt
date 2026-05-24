@@ -1,0 +1,7 @@
+python bsssum_service.py install
+
+sc config BSSSummaryService start= auto
+
+sc start BSSSummaryService
+sc stop BSSSummaryService
+sc delete BSSSummaryService

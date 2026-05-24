@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database Schema — e-terraarchive</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+  <style>
+    /* ── Design copied from db_admin ── */
+    :root {
+      --primary:   #00f7ff;
+      --secondary: #0066ff;
+      --success:   #00ff88;
+      --failure:   #ff2a6d;
+      --warning:   #ffcc00;
+      --bg:        #0c1021;
+      --card-bg:   rgba(15,22,52,0.85);
+      --border:    rgba(0,247,255,0.25);
+      --text:      #e0f4ff;
+    }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(0,103,255,.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0,247,255,.08) 0%, transparent 50%);
+      color: var(--text);
+      font-family: 'Segoe UI', sans-serif;
+      font-size: .875rem;
+      padding-bottom: 60px;
+    }
+    /* ── Page header ── */
+    .page-header { text-align: center; padding: 22px 0 10px; }
+    .page-title {
+      font-size: 1.8rem; font-weight: 700; letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    /* ── Top nav ── */
+    .top-nav {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      padding: 8px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .top-nav a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { color: #fff; }
+    /* ── Owner tabs ── */
+    .owner-tabs {
+      display: flex; gap: 4px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .owner-tab {
+      padding: 10px 24px; border-radius: 8px 8px 0 0;
+      cursor: pointer; font-weight: 600; font-size: .82rem;
+      letter-spacing: .5px; text-transform: uppercase;
+      background: rgba(0,103,255,.1); border: 1px solid var(--border);
+      border-bottom: none; color: rgba(200,230,255,.55);
+      transition: all .2s; user-select: none;
+    }
+    .owner-tab:hover { background: rgba(0,247,255,.12); color: var(--text); }
+    .owner-tab.active {
+      background: linear-gradient(135deg, rgba(0,247,255,.2), rgba(0,102,255,.14));
+      color: var(--primary); border-color: var(--primary);
+      text-shadow: 0 0 8px rgba(0,247,255,.35);
+    }
+    .tab-badge {
+      display: inline-block; font-size: .68rem; font-weight: 700;
+      background: rgba(0,247,255,.15); border: 1px solid rgba(0,247,255,.3);
+      color: var(--primary); border-radius: 10px;
+      padding: 1px 8px; margin-left: 7px; vertical-align: middle;
+    }
+    /* ── Cards (same as db_admin) ── */
+    .admin-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 20px; overflow: hidden;
+    }
+    .admin-card-header {
+      padding: 12px 18px;
+      background: rgba(0,103,255,.12);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 600; color: var(--primary);
+    }
+    .admin-card-body { padding: 16px 18px; }
+    /* ── Search input (same as db_admin textarea style) ── */
+    .search-input {
+      width: 100%;
+      background: rgba(8,14,36,.8); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text);
+      padding: 9px 14px; outline: none; font-size: .85rem;
+    }
+    .search-input:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,247,255,.1);
+    }
+    .search-input::placeholder { color: rgba(180,210,255,.35); }
+    .stats-chip {
+      font-size: .78rem; color: rgba(200,230,255,.55);
+      margin-top: 8px;
+    }
+    /* ── Table pills ── */
+    .tbl-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tbl-pill {
+      background: rgba(0,103,255,.12); border: 1px solid var(--border);
+      border-radius: 5px; padding: 4px 11px; cursor: pointer;
+      font-size: .76rem; color: var(--text); transition: all .15s;
+    }
+    .tbl-pill:hover {
+      background: rgba(0,247,255,.18); color: #fff; border-color: var(--primary);
+    }
+    /* ── Schema cards ── */
+    .schema-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 12px; overflow: hidden;
+      transition: box-shadow .2s;
+    }
+    .schema-card:hover { box-shadow: 0 0 18px rgba(0,168,255,.18); }
+    .schema-card-hdr {
+      padding: 10px 16px; cursor: pointer;
+      background: rgba(0,103,255,.1);
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      user-select: none;
+    }
+    .schema-card-hdr:hover { background: rgba(0,103,255,.18); }
+    .schema-card-title { font-weight: 700; color: var(--primary); font-size: .85rem; }
+    .col-count { font-size: .74rem; color: rgba(180,210,255,.5); margin-left: 10px; }
+    /* ── Column table (same pattern as res-table in db_admin) ── */
+    .col-table { border-collapse: collapse; width: 100%; }
+    .col-table thead tr {
+      background: rgba(0,103,255,.18); position: sticky; top: 0; z-index: 5;
+    }
+    .col-table th {
+      color: var(--primary); padding: 9px 13px; font-size: .73rem;
+      text-transform: uppercase; letter-spacing: .7px; white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .col-table td {
+      color: var(--text); padding: 7px 13px;
+      border-bottom: 1px solid rgba(0,247,255,.05);
+      font-size: .8rem; vertical-align: middle;
+    }
+    .col-table tbody tr:hover td { background: rgba(0,247,255,.07); color: #fff; }
+    .td-mono { font-family: 'Courier New', monospace; color: #90d8ff; }
+    .td-pk   { color: var(--primary); font-weight: 700; }
+    .td-nn   { color: var(--success); font-size: .75rem; }
+    .td-nul  { color: var(--warning); font-size: .75rem; }
+    .td-dim  { color: rgba(180,210,255,.4); font-style: italic; }
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center; padding: 50px 20px;
+      color: rgba(180,210,255,.4); font-size: .88rem;
+    }
+    .empty-state i { font-size: 2.2rem; display: block; margin-bottom: 10px; color: rgba(0,247,255,.3); }
+    /* ── Tab pane ── */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    /* ── Loader (same as db_admin) ── */
+    .loader-overlay {
+      position: fixed; inset: 0; background: rgba(12,16,33,.9);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; z-index: 9999;
+    }
+    .futuristic-loader { display: flex; gap: 10px; margin-bottom: 18px; }
+    .futuristic-loader-inner {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: var(--primary);
+      animation: spin 1.2s linear infinite;
+    }
+    .futuristic-loader-inner:nth-child(2) { border-top-color: var(--secondary); animation-delay: .4s; }
+    .futuristic-loader-inner:nth-child(3) { border-top-color: #fff; animation-delay: .8s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-size: 1rem; letter-spacing: 2px; text-transform: uppercase;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{ opacity:.6 } 50%{ opacity:1 } }
+    /* ── Footer (same as db_admin) ── */
+    .page-footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(to top, rgba(10,10,20,.95), transparent);
+      border-top: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex; justify-content: space-between;
+      font-size: .78rem; color: rgba(180,220,255,.55);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader-overlay" id="loader">
+  <div class="futuristic-loader">
+    <div class="futuristic-loader-inner"></div>
+    <div class="futuristic-loader-inner"></div>
+    <div class="futuristic-loader-inner"></div>
+  </div>
+  <div class="loading-text pulse">Loading Database Schema</div>
+</div>
+
+<!-- Header -->
+<div class="page-header">
+  <div class="page-title"><i class="bi bi-database-fill me-2"></i>DATABASE SCHEMA</div>
+  <small style="color:rgba(180,220,255,.5)">Oracle — e-terraarchive</small>
+</div>
+
+<!-- Top nav -->
+<div class="top-nav">
+  <a href="{{ url_for('dataanalysis.default') }}">
+    <i class="bi bi-arrow-left-circle me-1"></i>Back to Dashboard
+  </a>
+  <div style="display:flex;gap:20px;align-items:center">
+    <a href="{{ url_for('admin.db_admin') }}">
+      <i class="bi bi-terminal me-1"></i>SQL Admin
+    </a>
+  </div>
+</div>
+
+<div class="container-fluid px-4">
+
+  <!-- Owner tabs -->
+  <div class="owner-tabs" id="ownerTabs">
+    {% for owner in owners %}
+    <div class="owner-tab {% if loop.first %}active{% endif %}"
+         data-owner="{{ owner }}"
+         onclick="switchTab('{{ owner }}')">
+      {{ owner }}
+      <span class="tab-badge" id="badge-{{ owner }}">–</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- One pane per owner -->
+  {% for owner in owners %}
+  <div class="tab-pane {% if loop.first %}active{% endif %}" id="pane-{{ owner }}">
+
+    <!-- Search card -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <span><i class="bi bi-search me-2"></i>Search — {{ owner }}</span>
+        <span class="stats-chip" id="stats-{{ owner }}" style="margin-top:0;font-size:.78rem;color:rgba(200,230,255,.55)">Loading…</span>
+      </div>
+      <div class="admin-card-body">
+        <input type="text" class="search-input" id="search-{{ owner }}"
+               placeholder="Filter tables or column names in {{ owner }}…"
+               oninput="filterPane('{{ owner }}', this.value)">
+        <div class="tbl-pills" id="pills-{{ owner }}"></div>
+      </div>
+    </div>
+
+    <!-- Table schema cards -->
+    <div id="cards-{{ owner }}"></div>
+
+  </div>
+  {% endfor %}
+
+</div>
+
+<!-- Footer -->
+<div class="page-footer">
+  <span>e-terraarchive · DB Schema Explorer</span>
+  <span>{{ session.username }} @ {{ session.config_name }}</span>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script>
+const API_URL = "{{ url_for('admin.db_schema_api') }}";
+let schemaData = {};
+
+/* ── Fetch and render ── */
+async function load() {
+  try {
+    const r = await fetch(API_URL);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    schemaData = await r.json();
+    Object.keys(schemaData).forEach(owner => renderOwner(owner));
+  } catch (e) {
+    document.querySelectorAll('[id^="cards-"]').forEach(el => {
+      el.innerHTML = `<div class="empty-state">
+        <i class="bi bi-exclamation-triangle"></i>Failed to load schema: ${e}</div>`;
+    });
+  } finally {
+    document.getElementById('loader').style.display = 'none';
+  }
+}
+
+/* ── Render one owner pane ── */
+function renderOwner(owner) {
+  const tables  = schemaData[owner] || {};
+  const keys    = Object.keys(tables).sort();
+  const pillsEl = document.getElementById('pills-' + owner);
+  const cardsEl = document.getElementById('cards-' + owner);
+  const statsEl = document.getElementById('stats-' + owner);
+  const badgeEl = document.getElementById('badge-' + owner);
+
+  const totalCols = keys.reduce((s, t) => s + tables[t].length, 0);
+  badgeEl.textContent = keys.length;
+  statsEl.textContent = `${keys.length} tables · ${totalCols} columns`;
+
+  if (!keys.length) {
+    pillsEl.innerHTML = '';
+    cardsEl.innerHTML = `<div class="empty-state">
+      <i class="bi bi-inbox"></i>
+      No tables found for <strong style="color:var(--primary)">${owner}</strong>.<br>
+      <small>Verify the Oracle username matches exactly.</small>
+    </div>`;
+    return;
+  }
+
+  /* Pills */
+  pillsEl.innerHTML = keys.map(t =>
+    `<span class="tbl-pill" data-tbl="${t}"
+           onclick="scrollToCard('${owner}','${t}')">${t}</span>`
+  ).join('');
+
+  /* Schema cards */
+  cardsEl.innerHTML = keys.map(tname => {
+    const cols = tables[tname];
+    const bodyRows = cols.map(f => {
+      const pkIcon = f.key === 'PRI'
+        ? `<i class="bi bi-key-fill me-1" style="color:var(--primary);font-size:.72rem"></i>` : '';
+      return `<tr>
+        <td class="${f.key === 'PRI' ? 'td-pk' : ''}">${pkIcon}${esc(f.field)}</td>
+        <td class="td-mono">${esc(f.type)}</td>
+        <td class="${f.null === 'YES' ? 'td-nul' : 'td-nn'}">${f.null}</td>
+        <td class="td-dim">${esc(f.default)}</td>
+      </tr>`;
+    }).join('');
+
+    return `
+      <div class="schema-card" id="card-${owner}-${tname}">
+        <div class="schema-card-hdr" onclick="toggleCard(this)">
+          <span>
+            <i class="bi bi-table me-2" style="color:var(--primary);opacity:.75"></i>
+            <span class="schema-card-title">${esc(tname)}</span>
+            <span class="col-count">(${cols.length} cols)</span>
+          </span>
+          <i class="bi bi-chevron-up" style="color:rgba(180,210,255,.5);font-size:.8rem"></i>
+        </div>
+        <div class="col-body" style="overflow-x:auto">
+          <table class="col-table">
+            <thead><tr>
+              <th>Column</th><th>Type</th><th>Nullable</th><th>Default</th>
+            </tr></thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ── Tab switching ── */
+function switchTab(owner) {
+  document.querySelectorAll('.owner-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.owner === owner));
+  document.querySelectorAll('.tab-pane').forEach(p =>
+    p.classList.toggle('active', p.id === 'pane-' + owner));
+}
+
+/* ── Collapse / expand ── */
+function toggleCard(hdr) {
+  const body = hdr.nextElementSibling;
+  const chev = hdr.querySelector('i.bi-chevron-up, i.bi-chevron-down');
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : '';
+  if (chev) chev.className = open
+    ? 'bi bi-chevron-down'
+    : 'bi bi-chevron-up';
+  chev.style.cssText = 'color:rgba(180,210,255,.5);font-size:.8rem';
+}
+
+/* ── Scroll to card ── */
+function scrollToCard(owner, tname) {
+  switchTab(owner);
+  const el = document.getElementById(`card-${owner}-${tname}`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── Per-pane filter ── */
+function filterPane(owner, q) {
+  q = q.toLowerCase();
+  const tables = schemaData[owner] || {};
+  const keys   = Object.keys(tables).sort();
+
+  document.querySelectorAll(`#pills-${owner} .tbl-pill`).forEach(p => {
+    p.style.display = (!q || p.dataset.tbl.toLowerCase().includes(q)) ? '' : 'none';
+  });
+
+  let visCount = 0;
+  keys.forEach(tname => {
+    const card = document.getElementById(`card-${owner}-${tname}`);
+    if (!card) return;
+    const nameMatch = !q || tname.toLowerCase().includes(q);
+    const rows = card.querySelectorAll('tbody tr');
+    let colMatch = false;
+    rows.forEach(tr => {
+      const m = !q || tr.textContent.toLowerCase().includes(q);
+      tr.style.display = m ? '' : 'none';
+      if (m) colMatch = true;
+    });
+    const visible = nameMatch || colMatch;
+    card.style.display = visible ? '' : 'none';
+    if (visible) visCount++;
+    if (q && colMatch) {
+      const body = card.querySelector('.col-body');
+      const chev = card.querySelector('.schema-card-hdr i:last-child');
+      if (body) body.style.display = '';
+      if (chev) { chev.className = 'bi bi-chevron-up'; chev.style.cssText = 'color:rgba(180,210,255,.5);font-size:.8rem'; }
+    }
+  });
+
+  const total = keys.length;
+  document.getElementById('stats-' + owner).textContent =
+    q ? `${visCount} / ${total} tables matching` : `${total} tables · ${Object.values(tables).reduce((s,c)=>s+c.length,0)} columns`;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+load();
+</script>
+</body>
+</html>

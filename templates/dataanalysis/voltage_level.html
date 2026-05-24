@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Voltage Level — e-terraarchive{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-2">
+  <h6 class="mb-0">Voltage Level</h6>
+  <a href="{{ url_for('dataanalysis.default') }}" class="btn btn-sm btn-outline-secondary ms-auto">← Back</a>
+</div>
+
+{# ── Filters ─────────────────────────────────────────────────────────── #}
+<form method="get" class="d-flex flex-wrap gap-2 mb-3 filter-bar">
+  <div>
+    <label class="form-label mb-0 small fw-bold">Region</label>
+    <select name="region" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="%">All ({{ regions|length }})</option>
+      {% for r in regions %}
+        <option value="{{ r.dist }}" {% if selected_region == r.dist %}selected{% endif %}>{{ r.dist }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label mb-0 small fw-bold">kV</label>
+    <select name="kv" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="%">All ({{ kvs|length }})</option>
+      {% for k in kvs %}
+        <option value="{{ k.dist }}" {% if selected_kv == k.dist %}selected{% endif %}>{{ k.dist }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="align-self-end">
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+  </div>
+</form>
+
+{# ── Result table ────────────────────────────────────────────────────── #}
+<table class="eta-table table-bordered">
+  <thead>
+    <tr>
+      <th>Region</th>
+      <th>Voltage (kV)</th>
+      <th>Substation ({{ row_count }})</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.region }}</td>
+        <td class="text-end">{{ row.kv }}</td>
+        <td>{{ row.substn }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3" class="text-center text-muted">No data.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

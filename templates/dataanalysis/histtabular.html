@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Results — {{ table_name }}{% endblock %}
+
+{% block head_extra %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-2">
+  <h6 class="mb-0">{{ table_name }}</h6>
+  <small class="text-muted">{{ start_time }} → {{ end_time }}</small>
+  <a href="{{ url_for('dataanalysis.histquery', table=table_name, id=table_name, qtype='init') }}"
+     class="btn btn-sm btn-outline-secondary ms-auto">← Back to Query</a>
+  {% if rows %}
+  <a href="{{ url_for('dataanalysis.histresults', table=table_name,
+             start_time=start_time, end_time=end_time, format='export') }}"
+     class="btn btn-sm btn-outline-success">Export CSV</a>
+  {% endif %}
+</div>
+
+{% if error %}
+  <div class="alert alert-danger small">{{ error }}</div>
+{% elif not rows %}
+  <div class="alert alert-info small">No data found for the selected time range.</div>
+{% else %}
+
+  {# ── Chart (when format=chart) ─────────────────────────────────────── #}
+  {% if fmt == 'chart' %}
+  <div style="max-width:900px; margin-bottom:1rem">
+    <canvas id="histChart"></canvas>
+  </div>
+  {% endif %}
+
+  {# ── Table ─────────────────────────────────────────────────────────── #}
+  <div style="overflow-x:auto; max-height:80vh; overflow-y:auto">
+    <table class="eta-table table-bordered">
+      <thead>
+        <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% for col in columns %}
+              <td>{{ row[col] if row[col] is not none else '' }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <small class="text-muted">{{ rows|length }} row(s)</small>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if fmt == 'chart' and rows %}
+<script>
+const labels = {{ rows | map(attribute='hist_timestamp') | list | tojson }};
+// Use first numeric column after hist_timestamp for the chart line
+const valueKey = {{ columns[1] | tojson if columns|length > 1 else '"value"' }};
+const values   = {{ rows | map(attribute=columns[1]) | list | tojson if columns|length > 1 else '[]' }};
+
+new Chart(document.getElementById('histChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      label: valueKey,
+      data: values,
+      borderColor: '#3a5a8c',
+      borderWidth: 1,
+      pointRadius: 1,
+      fill: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: true } },
+    scales: {
+      x: { ticks: { maxTicksLimit: 20, font: { size: 9 } } },
+      y: { ticks: { font: { size: 9 } } },
+    },
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Load Forecast — e-terraarchive{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-2">
+  <h6 class="mb-0">Load Schedules</h6>
+  {% if exec_time %}<span class="badge bg-secondary">Execution: {{ exec_time }}</span>{% endif %}
+  <a href="{{ url_for('dataanalysis.default') }}" class="btn btn-sm btn-outline-secondary ms-auto">← Back</a>
+</div>
+
+<table class="eta-table table-bordered">
+  <thead>
+    <tr>
+      <th rowspan="2">Time</th>
+      <th colspan="2">NCC</th>
+      <th colspan="2">COA</th>
+      <th colspan="2">EOA</th>
+      <th colspan="2">SOA</th>
+      <th colspan="2">WOA</th>
+    </tr>
+    <tr>
+      <th>Load</th><th>Forecast</th>
+      <th>Load</th><th>Forecast</th>
+      <th>Load</th><th>Forecast</th>
+      <th>Load</th><th>Forecast</th>
+      <th>Load</th><th>Forecast</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.hist_timestamp }}</td>
+        <td class="text-end">{{ row.ncc_load }}</td>
+        <td class="text-end">{{ row.ncc_forecast }}</td>
+        <td class="text-end">{{ row.coa_load }}</td>
+        <td class="text-end">{{ row.coa_forecast }}</td>
+        <td class="text-end">{{ row.eoa_load }}</td>
+        <td class="text-end">{{ row.eoa_forecast }}</td>
+        <td class="text-end">{{ row.soa_load }}</td>
+        <td class="text-end">{{ row.soa_forecast }}</td>
+        <td class="text-end">{{ row.woa_load }}</td>
+        <td class="text-end">{{ row.woa_forecast }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="11" class="text-center text-muted">No forecast data available.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
